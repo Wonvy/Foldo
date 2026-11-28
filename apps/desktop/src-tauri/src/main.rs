@@ -30,6 +30,7 @@ fn main() {
         ))
         .manage(commands::AppState::default())
         .manage(float_window::ResizeState::default())
+        .manage(float_window::behavior::State::default())
         .manage(regex_window::Sessions::default())
         .manage(watch::WatchState::default())
         .setup(|app| {
@@ -51,6 +52,7 @@ fn main() {
                     .on_action(move |_| tray::open_pending(&handle));
             }
             watch::spawn(app.handle().clone());
+            float_window::behavior::start(app.handle().clone());
             if std::env::args().any(|a| a == "--hidden")
                 && let Some(w) = app.get_webview_window("main")
             {
@@ -67,6 +69,7 @@ fn main() {
                 && matches!(event, WindowEvent::CloseRequested { .. })
             {
                 float_window::remember(window.app_handle());
+                let _ = float_window::behavior::set_enabled(window.app_handle(), false);
             }
             if window.label() == "main"
                 && let WindowEvent::CloseRequested { api, .. } = event
@@ -116,6 +119,8 @@ fn main() {
             commands::float_visible,
             commands::float_resize,
             float_window::float_icon_size,
+            float_window::behavior::float_preferences,
+            float_window::behavior::restore_float,
             commands::show_main,
             commands::watch_status,
             commands::watch_now,

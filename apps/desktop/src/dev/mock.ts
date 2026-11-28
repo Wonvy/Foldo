@@ -1,10 +1,11 @@
 // 开发预览用的模拟后端：在普通浏览器中打开 Vite 开发服务器时注入，返回逼真的示例数据。
 // 只在 import.meta.env.DEV 且不在 Tauri 中时加载（见 main.tsx），正式构建不包含这个文件。
 // 地址加 ?mock=empty 可以预览首次使用的引导页。
-import type { Batch, Category, ConfigView, OpView, PlanView, RuleFile, SkipKind, SkipView, UndoCheck } from "../api";
+import type { Batch, Category, ConfigView, FloatPreferences, OpView, PlanView, RuleFile, SkipKind, SkipView, UndoCheck } from "../api";
 import { switchProfile } from "../rules";
 
 const HOME = "/Users/demo";
+let floatPreferences: FloatPreferences = { enabled: false, always_on_top: true, fullscreen: "hide" };
 const DL = `${HOME}/Downloads`;
 const DESK = `${HOME}/Desktop`;
 const disp = (p: string) => p.replace(HOME, "~");
@@ -547,6 +548,18 @@ async function handle(cmd: string, args: Record<string, unknown>): Promise<unkno
       return null;
     case "install_update":
       throw "模拟后端不能安装更新";
+    case "float_preferences":
+      if (typeof args.alwaysOnTop === "boolean") floatPreferences.always_on_top = args.alwaysOnTop;
+      if (["hide", "unpin", "keep"].includes(args.fullscreen as string))
+        floatPreferences.fullscreen = args.fullscreen as FloatPreferences["fullscreen"];
+      return { ...floatPreferences };
+    case "float_visible":
+      return floatPreferences.enabled;
+    case "toggle_float":
+      return (floatPreferences.enabled = !floatPreferences.enabled);
+    case "restore_float":
+      floatPreferences.enabled = true;
+      return null;
     case "float_resize":
     case "show_main":
     case "plugin:window|start_dragging":

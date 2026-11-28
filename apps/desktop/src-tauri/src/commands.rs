@@ -1018,30 +1018,7 @@ pub async fn toggle_float(app: tauri::AppHandle) -> CmdResult<bool> {
 }
 
 pub(crate) fn toggle_float_window(app: &tauri::AppHandle) -> CmdResult<bool> {
-    use tauri::Manager;
-    if let Some(w) = app.get_webview_window(FLOAT) {
-        w.close().map_err(err)?;
-        return Ok(false);
-    }
-    let window = tauri::WebviewWindowBuilder::new(
-        app,
-        FLOAT,
-        tauri::WebviewUrl::App("index.html#float".into()),
-    )
-    .title("Foldo")
-    .inner_size(crate::float_window::SIZE, crate::float_window::SIZE)
-    .resizable(false)
-    .decorations(false)
-    .transparent(true)
-    .shadow(false)
-    .always_on_top(true)
-    .skip_taskbar(true)
-    .visible_on_all_workspaces(true)
-    // WebView2 must create its native drop targets while the window is visible.
-    .build()
-    .map_err(err)?;
-    crate::float_window::show(&window).map_err(err)?;
-    Ok(true)
+    crate::float_window::behavior::toggle(app)
 }
 
 #[tauri::command]
@@ -1056,6 +1033,7 @@ pub async fn float_resize(app: tauri::AppHandle, width: f64, height: f64) -> Cmd
     use tauri::Manager;
     if let Some(w) = app.get_webview_window(FLOAT) {
         crate::float_window::resize(&w, width, height).map_err(err)?;
+        crate::float_window::behavior::refresh(&app)?;
     }
     Ok(())
 }

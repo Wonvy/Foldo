@@ -9,6 +9,8 @@ import { Spinner } from "../components/ui";
 import { t } from "../i18n";
 import FileList, { ViewSwitcher } from "./FileList";
 import { useIconSize } from "./useIconSize";
+import { useFloatPreferences } from "./useFloatPreferences";
+import { fullscreenOptions } from "./FloatSettings";
 import { loadView, mergePaths, pathKey, toItems, type View } from "./items";
 
 type Phase = "idle" | "busy" | "plan" | "done";
@@ -18,6 +20,7 @@ const RESIZE_EDGES = ["North", "South", "East", "West", "NorthEast", "NorthWest"
 
 export default function FloatApp() {
   const iconSize = useIconSize();
+  const behavior = useFloatPreferences();
   const lastExpanded = useRef<boolean | undefined>(undefined);
   const [hover, setHover] = useState(false);
   const [phase, setPhase] = useState<Phase>("idle");
@@ -28,7 +31,6 @@ export default function FloatApp() {
   const [error, setError] = useState<string | null>(null);
   const [undone, setUndone] = useState(false);
   const [running, setRunning] = useState(false);
-  const [onTop, setOnTop] = useState(true);
   const [dropMode, setDropMode] = useState<"all" | "file" | "folder">("all");
   const modeRef = useRef(dropMode);
   const lastWheel = useRef(0);
@@ -50,6 +52,12 @@ export default function FloatApp() {
   runningRef.current = running;
 
   const expanded = phase !== "idle";
+  useEffect(() => {
+    if (behavior.error) {
+      setError(behavior.error);
+      setPhase((phase) => (phase === "idle" ? "plan" : phase));
+    }
+  }, [behavior.error]);
   useEffect(() => {
     const preventZoom = (event: WheelEvent) => {
       if (event.target instanceof Element && event.target.closest(".float-target")) event.preventDefault();
@@ -353,14 +361,22 @@ export default function FloatApp() {
           }),
           await CheckMenuItem.new({
             text: t("始终置顶"),
-            checked: onTop,
-            action: () => {
-              const v = !onTop;
-              void getCurrentWindow()
-                .setAlwaysOnTop(v)
-                .then(() => setOnTop(v))
-                .catch(() => {});
-            },
+            checked: behavior.preferences.always_on_top,
+            enabled: !behavior.pending,
+            action: () => void behavior.change({ always_on_top: !behavior.preferences.always_on_top }),
+          }),
+          await Submenu.new({
+            text: t("全屏时"),
+            items: await Promise.all(
+              fullscreenOptions().map(({ value, label }) =>
+                CheckMenuItem.new({
+                  text: label,
+                  checked: behavior.preferences.fullscreen === value,
+                  enabled: !behavior.pending,
+                  action: () => void behavior.change({ fullscreen: value }),
+                }),
+              ),
+            ),
           }),
           await sep(),
           await MenuItem.new({ text: t("清空列表"), enabled: !running, action: clear }),

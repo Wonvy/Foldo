@@ -86,7 +86,10 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
             "mode_run" => request_auto(app),
             "open" => show_main(app),
             "float" => {
-                let _ = toggle_float_window(app);
+                let handle = app.clone();
+                tauri::async_runtime::spawn(async move {
+                    let _ = toggle_float_window(&handle);
+                });
             }
             "quit" => app.exit(0),
             id => {

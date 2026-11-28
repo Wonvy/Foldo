@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   drag: vi.fn(),
   resize: vi.fn().mockResolvedValue(undefined),
   iconSize: vi.fn(async (value?: number) => value ?? 64),
+  preferences: vi.fn(async (patch?: object) => ({ enabled: true, always_on_top: true, fullscreen: "hide", ...patch })),
   emit: vi.fn(),
   configChanged: undefined as undefined | (() => void),
   switchProfile: vi.fn().mockResolvedValue(undefined),
@@ -64,6 +65,7 @@ vi.mock("../api", async (original) => ({
     showMain: mocks.show,
     floatResize: vi.fn().mockResolvedValue(undefined),
     floatIconSize: mocks.iconSize,
+    floatPreferences: mocks.preferences,
     undo: mocks.undo,
     reveal: vi.fn(),
   },
@@ -112,6 +114,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
   mocks.menuItems = [];
+  mocks.preferences.mockImplementation(async (patch?: object) => ({ enabled: true, always_on_top: true, fullscreen: "hide", ...patch }));
   mocks.scan.mockImplementation(async (paths: string[]) => plan(paths));
   mocks.close.mockResolvedValue(false);
   mocks.show.mockResolvedValue(undefined);
@@ -123,6 +126,24 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("悬浮窗文件列表", () => {
+  it("右键菜单读取保存的置顶与全屏设置，并通过后端保存更改", async () => {
+    mocks.preferences.mockImplementation(async (patch?: object) => ({
+      enabled: true,
+      always_on_top: false,
+      fullscreen: "unpin",
+      ...patch,
+    }));
+    const { container } = render(<FloatApp />);
+    await waitFor(() => expect(mocks.preferences).toHaveBeenCalled());
+    fireEvent.contextMenu(container.querySelector(".float-target")!);
+    await waitFor(() => expect(mocks.popup).toHaveBeenCalledTimes(1));
+    expect(mocks.menuItems.find((item) => item.text === "始终置顶")?.checked).toBe(false);
+    expect(mocks.menuItems.find((item) => item.text === "临时取消置顶")?.checked).toBe(true);
+    await act(async () => mocks.menuItems.find((item) => item.text === "自动隐藏")?.action?.());
+    expect(mocks.preferences).toHaveBeenLastCalledWith({ fullscreen: "hide" });
+    await act(async () => mocks.menuItems.find((item) => item.text === "始终置顶")?.action?.());
+    expect(mocks.preferences).toHaveBeenLastCalledWith({ always_on_top: true });
+  });
   it("滚轮切换接收类型并过滤旧条目，Ctrl 滚轮只调整大小", async () => {
     let time = 1000;
     const now = vi.spyOn(Date, "now").mockImplementation(() => time);

@@ -70,6 +70,8 @@ Files with no matching rule stay where they are. Existing folders are kept intac
 
 Only one desktop instance runs at a time. Opening Foldo again restores the existing main window, including when it is minimized or hidden in the tray, without starting another background organizer. To fully quit, choose **Quit Foldo** from the tray menu.
 
+The floating window remembers whether it is enabled and always on top, and restores those choices on startup. Use **Settings → General → Bring back floating window** to move it to the top-right of the primary screen. On Windows, it hides automatically while the foreground app is fullscreen on the same screen and returns afterward. Settings and the floating window's context menu also offer temporary unpinning or keeping the current behavior. A manually closed floating window stays closed after a restart.
+
 ## Updates
 
 Foldo checks the latest stable GitHub Release on startup. You can also open **Settings → Version and updates** (`设置 → 版本与更新`) and click **Check for updates**. **Download and restart** downloads the signed package, verifies it and installs it. Download progress is displayed; rules and history are retained. Checking does not automatically install an update.

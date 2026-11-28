@@ -1,11 +1,11 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { lang, loadLocale } from "./i18n";
-import { loadTheme } from "./theme";
+import { initAppearance, syncAppearanceFromStorage } from "./theme";
 import "./styles.css";
 
-// 先设好主题，避免首屏闪一下浅色
-document.documentElement.dataset.theme = loadTheme();
+// 先设好主题、强调色与纸张颗粒，避免首屏闪烁
+initAppearance();
 
 // 悬浮窗和主窗口共用同一套前端，用地址里的 #float 区分
 const isFloat = location.hash === "#float";
@@ -22,8 +22,13 @@ void Promise.all([ready, loadLocale()]).then(async () => {
   const { api } = await import("./api");
   // 后台的提示、通知和托盘菜单使用同一种语言
   if (!isFloat && !isRegex) void api.setLocale(lang).catch(() => {});
-  // 主窗口切换语言后，悬浮窗也重新加载
-  if (isFloat || isRegex) window.addEventListener("storage", (e) => e.key === "foldo.lang" && location.reload());
+  // 主窗口切换语言或外观后，悬浮窗和正则实验室同步更新
+  if (isFloat || isRegex) {
+    window.addEventListener("storage", (e) => {
+      if (e.key === "foldo.lang") location.reload();
+      else syncAppearanceFromStorage(e);
+    });
+  }
   const root = createRoot(document.getElementById("root")!);
   if (isRegex) {
     const { default: RegexLabApp } = await import("./regex/RegexLabApp");

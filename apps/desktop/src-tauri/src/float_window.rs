@@ -3,6 +3,9 @@ use serde::{Deserialize, Serialize};
 use std::sync::Mutex;
 use tauri::{Manager, PhysicalPosition, PhysicalSize};
 
+pub mod behavior;
+mod fullscreen;
+
 pub const LABEL: &str = "float";
 pub const SIZE: f64 = 84.0;
 static ICON_SIZE_LOCK: Mutex<()> = Mutex::new(());
@@ -162,7 +165,7 @@ fn position_file() -> std::path::PathBuf {
     foldo_core::paths::default_data_dir().join("float-position.json")
 }
 
-pub fn show(window: &tauri::WebviewWindow) -> tauri::Result<()> {
+fn show_at(window: &tauri::WebviewWindow, reset_position: bool) -> tauri::Result<()> {
     let size = icon_size() + 20.0;
     // Resize first so restoring the saved position cannot shift it by the size difference.
     resize(window, size, size)?;
@@ -175,9 +178,13 @@ pub fn show(window: &tauri::WebviewWindow) -> tauri::Result<()> {
         .or_else(|| monitors.first().cloned())
     {
         let screens: Vec<_> = monitors.iter().map(Screen::from).collect();
-        let saved = std::fs::read(position_file())
-            .ok()
-            .and_then(|bytes| serde_json::from_slice(&bytes).ok());
+        let saved = if reset_position {
+            None
+        } else {
+            std::fs::read(position_file())
+                .ok()
+                .and_then(|bytes| serde_json::from_slice(&bytes).ok())
+        };
         window.set_position(PhysicalPosition::from(restore(
             saved,
             &screens,
@@ -185,7 +192,13 @@ pub fn show(window: &tauri::WebviewWindow) -> tauri::Result<()> {
             size,
         )))?;
     }
-    window.show()
+    if window.is_minimized()? {
+        window.unminimize()?;
+    }
+    if !window.is_visible()? {
+        window.show()?;
+    }
+    Ok(())
 }
 
 pub fn remember(app: &tauri::AppHandle) {
@@ -203,6 +216,35 @@ pub fn remember(app: &tauri::AppHandle) {
             let _ = std::fs::write(path, bytes);
         }
     }
+}
+
+/// Recover a live panel without collapsing it or losing its file list.
+fn recover_position(window: &tauri::WebviewWindow) -> tauri::Result<()> {
+    if let Some(monitor) = window.primary_monitor()? {
+        let screen = Screen::from(&monitor);
+        let old_size = window.outer_size()?;
+        let size = PhysicalSize::new(
+            old_size.width.min(screen.width),
+            old_size.height.min(screen.height),
+        );
+        if size != old_size {
+            window.set_min_size(None::<PhysicalSize<u32>>)?;
+            window.set_size(size)?;
+        }
+        let margin = (MARGIN * screen.scale).round() as i32;
+        window.set_position(PhysicalPosition::new(
+            screen.x + (screen.width as i32 - size.width as i32 - margin).max(0),
+            screen.y + margin.min((screen.height as i32 - size.height as i32).max(0)),
+        ))?;
+    }
+    if window.is_minimized()? {
+        window.unminimize()?;
+    }
+    if !window.is_visible()? {
+        window.show()?;
+    }
+    remember(window.app_handle());
+    Ok(())
 }
 
 fn resize_position(

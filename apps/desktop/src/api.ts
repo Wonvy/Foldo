@@ -58,6 +58,9 @@ export type UpdateInfo = {
 /** 后台自动整理：关闭 / 发现文件时提醒 / 直接整理（移到回收站仍需确认）。 */
 export type AutoMode = "off" | "notify" | "run";
 
+export type FullscreenBehavior = "hide" | "unpin" | "keep";
+export type FloatPreferences = { enabled: boolean; always_on_top: boolean; fullscreen: FullscreenBehavior };
+
 export type WatchStatus = {
   mode: AutoMode;
   last_check: string | null;
@@ -298,6 +301,9 @@ export const api = {
   debugFile: (path: string) => invoke<DebugView>("debug_file", { path }),
   toggleFloat: () => invoke<boolean>("toggle_float"),
   floatVisible: () => invoke<boolean>("float_visible"),
+  restoreFloat: () => invoke<void>("restore_float"),
+  floatPreferences: (patch?: Partial<Pick<FloatPreferences, "always_on_top" | "fullscreen">>) =>
+    invoke<FloatPreferences>("float_preferences", { alwaysOnTop: patch?.always_on_top, fullscreen: patch?.fullscreen }),
   floatResize: (width: number, height: number) => invoke<void>("float_resize", { width, height }),
   floatIconSize: (diameter?: number) =>
     diameter === undefined

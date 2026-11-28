@@ -1,5 +1,7 @@
 import { LANGS, loadLangPref, setLangPref, systemLang, type LangPref } from "../i18n";
 import {
+  BookOpen,
+  Check,
   CircleCheck,
   Languages,
   Code,
@@ -8,6 +10,7 @@ import {
   Monitor,
   Moon,
   RefreshCw,
+  RotateCcw,
   Sun,
   TriangleAlert,
   SlidersHorizontal,
@@ -20,18 +23,48 @@ import { useEffect, useState, type KeyboardEvent } from "react";
 import { api, errorText, type UpdateInfo } from "../api";
 import TidyOptions from "../components/TidyOptions";
 import CategorySettings from "../components/CategorySettings";
-import { Segmented, Spinner, Switch } from "../components/ui";
+import { Spinner, Switch } from "../components/ui";
 import { useStore } from "../store";
-import type { ThemePref } from "../theme";
+import { ACCENT_COLOR_PRESETS, DEFAULT_ACCENT_HEX, normalizeHex, type ThemePref } from "../theme";
 import { t } from "../i18n";
 import { useIconSize } from "../float/useIconSize";
+import FloatSettings from "../float/FloatSettings";
 import { useUnsaved } from "../saveStatus";
+
+function accentPresetLabel(id: string): string {
+  switch (id) {
+    case "default":
+      return t("Linear 靛蓝");
+    case "indigo":
+      return t("深靛青");
+    case "violet":
+      return t("紫罗兰");
+    case "sky":
+      return t("晴空蓝");
+    case "emerald":
+      return t("青黛绿");
+    case "amber":
+      return t("暖金琥珀");
+    case "orange":
+      return t("赤陶橙");
+    case "rose":
+      return t("绯红");
+    case "slate":
+      return t("墨灰");
+    default:
+      return id;
+  }
+}
 
 export default function SettingsPage({
   update,
   onUpdate,
   theme,
   onTheme,
+  accentColor,
+  onAccentColor,
+  paperGrain,
+  onPaperGrain,
   showAdvanced,
   onShowAdvanced,
   advancedRequest = 0,
@@ -40,6 +73,10 @@ export default function SettingsPage({
   onUpdate: (u: UpdateInfo) => void;
   theme: ThemePref;
   onTheme: (t: ThemePref) => void;
+  accentColor: string;
+  onAccentColor: (hex: string) => void;
+  paperGrain: boolean;
+  onPaperGrain: (enabled: boolean) => void;
   showAdvanced: boolean;
   onShowAdvanced: (v: boolean) => void;
   advancedRequest?: number;
@@ -47,6 +84,10 @@ export default function SettingsPage({
   const { view } = useStore();
   const iconSize = useIconSize();
   const [section, setSection] = useState(showAdvanced ? "advanced" : "general");
+  const [hexInput, setHexInput] = useState(accentColor || DEFAULT_ACCENT_HEX);
+  useEffect(() => {
+    setHexInput(accentColor || DEFAULT_ACCENT_HEX);
+  }, [accentColor]);
   useEffect(() => {
     if (showAdvanced) setSection("advanced");
   }, [showAdvanced, advancedRequest]);
@@ -108,44 +149,145 @@ export default function SettingsPage({
       >
         <div className="card">
           <div className="card-head">
+            <div>
+              <h2>{t("外观与主题")}</h2>
+              <div className="appearance-desc">{t("切换背景风格、自定义全局强调色与纸张纹理")}</div>
+            </div>
+          </div>
+          <div className="card-body appearance-body">
+            <div className="appearance-section">
+              <div className="appearance-label">{t("主题")}</div>
+              <div className="theme-grid">
+                {(
+                  [
+                    { id: "dark", label: t("深色"), desc: t("深邃暗色"), Icon: Moon },
+                    { id: "light", label: t("浅色"), desc: t("极简浅白"), Icon: Sun },
+                    { id: "paper", label: t("纸张质感"), desc: t("温暖纸感"), Icon: BookOpen },
+                    { id: "system", label: t("跟随系统"), desc: t("自动适配"), Icon: Monitor },
+                  ] as const
+                ).map(({ id, label, desc, Icon }) => {
+                  const active = theme === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      className={`theme-card ${active ? "active" : ""}`}
+                      aria-pressed={active}
+                      onClick={() => onTheme(id)}
+                    >
+                      <div className="theme-card-top">
+                        <span className="theme-card-icon">
+                          <Icon size={16} />
+                        </span>
+                        {active && <Check size={14} className="theme-card-check" />}
+                      </div>
+                      <div className="theme-card-title">{label}</div>
+                      <div className="theme-card-desc">{desc}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="appearance-sep" />
+
+            <div className="appearance-section">
+              <div className="appearance-section-head">
+                <div>
+                  <div className="appearance-label">{t("主题强调色")}</div>
+                  <div className="appearance-desc">{t("选择预设色板或自由拾取任意 HEX 颜色，实时生效")}</div>
+                </div>
+                {accentColor && (
+                  <button
+                    type="button"
+                    className="btn ghost sm"
+                    onClick={() => {
+                      onAccentColor("");
+                      setHexInput(DEFAULT_ACCENT_HEX);
+                    }}
+                  >
+                    <RotateCcw size={13} />
+                    {t("恢复默认")}
+                  </button>
+                )}
+              </div>
+
+              <div className="accent-grid">
+                {ACCENT_COLOR_PRESETS.map((preset) => {
+                  const isSelected =
+                    (preset.hex === "" && !accentColor) || (preset.hex !== "" && accentColor.toLowerCase() === preset.hex.toLowerCase());
+                  const swatchColor = preset.hex || DEFAULT_ACCENT_HEX;
+                  const label = accentPresetLabel(preset.id);
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      className={`accent-pill ${isSelected ? "active" : ""}`}
+                      aria-pressed={isSelected}
+                      title={label}
+                      onClick={() => {
+                        onAccentColor(preset.hex);
+                        setHexInput(preset.hex || DEFAULT_ACCENT_HEX);
+                      }}
+                    >
+                      <span className="accent-dot" style={{ backgroundColor: swatchColor }}>
+                        {isSelected && <Check size={10} strokeWidth={3} />}
+                      </span>
+                      <span className="ellipsis">{label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="accent-custom-row">
+                <label
+                  className="accent-picker-swatch"
+                  style={{ backgroundColor: normalizeHex(hexInput) || accentColor || DEFAULT_ACCENT_HEX }}
+                  title={t("点击拾取自定义颜色")}
+                >
+                  <input
+                    type="color"
+                    aria-label={t("自定义取色器")}
+                    value={normalizeHex(hexInput) || accentColor || DEFAULT_ACCENT_HEX}
+                    onChange={(e) => {
+                      setHexInput(e.target.value);
+                      onAccentColor(e.target.value);
+                    }}
+                  />
+                </label>
+                <input
+                  type="text"
+                  className="input accent-hex-input"
+                  value={hexInput}
+                  placeholder={DEFAULT_ACCENT_HEX}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setHexInput(v);
+                    const valid = normalizeHex(v);
+                    if (valid) onAccentColor(valid);
+                  }}
+                />
+                <span className="accent-picker-hint">{t("自定义取色器")}</span>
+              </div>
+            </div>
+
+            <div className="appearance-sep" />
+
+            <div className="grain-toggle-row">
+              <div>
+                <div className="appearance-label">{t("细微纸张颗粒质感")}</div>
+                <div className="appearance-desc">{t("在深色、浅色与纸张主题下叠加柔和哑光纤维颗粒")}</div>
+              </div>
+              <Switch label={t("细微纸张颗粒质感")} on={paperGrain} onChange={onPaperGrain} />
+            </div>
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="card-head">
             <h2>{t("通用")}</h2>
           </div>
           <div className="card-body row">
-            <span className="text-2" style={{ flex: 1 }}>
-              {t("主题")}
-            </span>
-            <Segmented
-              value={theme}
-              onChange={onTheme}
-              options={[
-                {
-                  value: "system",
-                  label: (
-                    <>
-                      <Monitor size={14} /> {t("跟随系统")}
-                    </>
-                  ),
-                },
-                {
-                  value: "light",
-                  label: (
-                    <>
-                      <Sun size={14} /> {t("浅色")}
-                    </>
-                  ),
-                },
-                {
-                  value: "dark",
-                  label: (
-                    <>
-                      <Moon size={14} /> {t("深色")}
-                    </>
-                  ),
-                },
-              ]}
-            />
-          </div>
-          <div className="card-body row" style={{ borderTop: "1px solid var(--border)" }}>
             <span className="text-2" style={{ flex: 1 }}>
               <Languages size={14} style={{ verticalAlign: -2, marginRight: 6 }} />
               {t("语言")}
@@ -167,6 +309,7 @@ export default function SettingsPage({
             </select>
           </div>
           <AutostartRow />
+          <FloatSettings />
           <div className="card-body row" style={{ borderTop: "1px solid var(--border)", flexWrap: "wrap" }}>
             <div style={{ flex: 1 }}>
               <span className="text-2">{t("悬浮图标大小")}</span>

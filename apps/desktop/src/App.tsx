@@ -8,7 +8,7 @@ import RulesPage, { type RuleRequest } from "./pages/RulesPage";
 import SettingsPage from "./pages/SettingsPage";
 import TidyPage from "./pages/TidyPage";
 import { StoreProvider, useStore } from "./store";
-import { applyTheme, loadTheme, type ThemePref } from "./theme";
+import { applyAccentColor, applyPaperGrain, applyTheme, loadAccentColor, loadPaperGrain, loadTheme, type ThemePref } from "./theme";
 import { t } from "./i18n";
 import { createCategoryDropRouter } from "./categoryDrop";
 import StatusBar from "./components/StatusBar";
@@ -55,6 +55,8 @@ function Shell() {
   const { config, loadError, reload } = useStore();
   const [page, setPage] = useState<Page>("tidy");
   const [theme, setTheme] = useState<ThemePref>(loadTheme);
+  const [accentColor, setAccentColor] = useState<string>(loadAccentColor);
+  const [paperGrain, setPaperGrain] = useState<boolean>(loadPaperGrain);
   const [dragging, setDragging] = useState(false);
   const [dropped, setDropped] = useState<{ paths: string[]; n: number } | null>(null);
   const [rulesDrop, setRulesDrop] = useState<{ paths: string[]; n: number } | null>(null);
@@ -73,6 +75,8 @@ function Shell() {
   watchRef.current = watch;
 
   useEffect(() => applyTheme(theme), [theme]);
+  useEffect(() => applyAccentColor(accentColor), [accentColor]);
+  useEffect(() => applyPaperGrain(paperGrain), [paperGrain]);
 
   // 悬浮窗是否开着（关闭悬浮窗时也会同步，见下方的轮询）
   useEffect(() => {
@@ -303,7 +307,21 @@ function Shell() {
               onTheme={(next) => {
                 setTheme(next);
                 void withSaveStatus(async () => {
-                  localStorage.setItem("foldo.theme", next);
+                  applyTheme(next);
+                }).catch(() => {});
+              }}
+              accentColor={accentColor}
+              onAccentColor={(next) => {
+                setAccentColor(next);
+                void withSaveStatus(async () => {
+                  applyAccentColor(next);
+                }).catch(() => {});
+              }}
+              paperGrain={paperGrain}
+              onPaperGrain={(next) => {
+                setPaperGrain(next);
+                void withSaveStatus(async () => {
+                  applyPaperGrain(next);
                 }).catch(() => {});
               }}
               showAdvanced={showAdvanced}
