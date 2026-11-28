@@ -16,11 +16,11 @@
 
 | 平台 | 桌面版下载 | 更新方式 |
 | --- | --- | --- |
-| Windows 10 / 11 · x64 | [安装程序](https://github.com/Wonvy/ShibaFiler/releases/download/v0.2.0/shibafiler-desktop-v0.2.0-windows-x64-setup.exe) | 应用内下载并安装 |
-| macOS · Apple 芯片 | [DMG 安装包](https://github.com/Wonvy/ShibaFiler/releases/download/v0.2.0/shibafiler-desktop-v0.2.0-macos-arm64.dmg) | 应用内下载并安装 |
-| Linux · x64 | [AppImage](https://github.com/Wonvy/ShibaFiler/releases/download/v0.2.0/shibafiler-desktop-v0.2.0-linux-x64.AppImage) · [Debian 安装包](https://github.com/Wonvy/ShibaFiler/releases/download/v0.2.0/shibafiler-desktop-v0.2.0-linux-x64.deb) | AppImage 支持应用内更新，`.deb` 手动安装新版 |
+| Windows 10 / 11 · x64 | [安装程序（`.exe`）](https://github.com/Wonvy/ShibaFiler/releases/latest) | 应用内下载并安装 |
+| macOS · Apple 芯片 | [DMG 安装包（`.dmg`）](https://github.com/Wonvy/ShibaFiler/releases/latest) | 应用内下载并安装 |
+| Linux · x64 | [AppImage / Debian 安装包（`.deb`）](https://github.com/Wonvy/ShibaFiler/releases/latest) | AppImage 支持应用内更新，`.deb` 手动安装新版 |
 
-上表直达 v0.2.0，后续版本请查看 **[最新发布](https://github.com/Wonvy/ShibaFiler/releases/latest)**。同一页面也提供 Windows x64、macOS ARM64 / x64 和 Linux x64 命令行版，以及 `SHA256SUMS.txt` 校验文件。
+请在 **[最新发布](https://github.com/Wonvy/ShibaFiler/releases/latest)** 页面下载对应平台的安装包。同一页面也提供 Windows x64、macOS ARM64 / x64 和 Linux x64 命令行版，以及 `SHA256SUMS.txt` 校验文件。
 
 安装程序尚未配置 Windows 代码签名或 Apple 公证，系统可能显示安全提示。自动更新包另有独立的加密签名，安装前由 ShibaFiler 校验。软件界面目前为中文；本说明支持中英文切换，仓库首页默认英文。
 

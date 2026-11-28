@@ -16,11 +16,11 @@ Installers are attached to **[GitHub Releases](https://github.com/Wonvy/ShibaFil
 
 | Platform | Desktop download | Updating |
 | --- | --- | --- |
-| Windows 10 / 11 · x64 | [Setup installer](https://github.com/Wonvy/ShibaFiler/releases/download/v0.2.0/shibafiler-desktop-v0.2.0-windows-x64-setup.exe) | In-app download and install |
-| macOS · Apple Silicon | [DMG installer](https://github.com/Wonvy/ShibaFiler/releases/download/v0.2.0/shibafiler-desktop-v0.2.0-macos-arm64.dmg) | In-app download and install |
-| Linux · x64 | [AppImage](https://github.com/Wonvy/ShibaFiler/releases/download/v0.2.0/shibafiler-desktop-v0.2.0-linux-x64.AppImage) · [Debian package](https://github.com/Wonvy/ShibaFiler/releases/download/v0.2.0/shibafiler-desktop-v0.2.0-linux-x64.deb) | AppImage: in-app; `.deb`: manually install the new package |
+| Windows 10 / 11 · x64 | [Setup installer (`.exe`)](https://github.com/Wonvy/ShibaFiler/releases/latest) | In-app download and install |
+| macOS · Apple Silicon | [DMG installer (`.dmg`)](https://github.com/Wonvy/ShibaFiler/releases/latest) | In-app download and install |
+| Linux · x64 | [AppImage / Debian package (`.deb`)](https://github.com/Wonvy/ShibaFiler/releases/latest) | AppImage: in-app; `.deb`: manually install the new package |
 
-The table links to v0.2.0. For future versions, use **[Latest release](https://github.com/Wonvy/ShibaFiler/releases/latest)**. CLI archives are also available for Windows x64, macOS ARM64 / x64 and Linux x64. Each release includes `SHA256SUMS.txt`.
+Download the matching installer from **[Latest release](https://github.com/Wonvy/ShibaFiler/releases/latest)**. CLI archives are also available for Windows x64, macOS ARM64 / x64 and Linux x64. Each release includes `SHA256SUMS.txt`.
 
 Builds are not Windows Authenticode-signed or Apple-notarized, so your OS may display a security prompt. Update packages have a separate signature verified by ShibaFiler. The app interface is currently Chinese; this README is available in English and Chinese.
 

@@ -22,8 +22,6 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    # Windows 上 msedgedriver 连不上 WebView2（DevToolsActivePort file doesn't exist），还在排查：先不阻塞合并
-    continue-on-error: ${{ matrix.os == 'windows-latest' }}
     defaults:
       run:
         shell: bash
@@ -82,8 +80,17 @@ jobs:
         run: dbus-run-session -- xvfb-run --auto-servernum npm test
       - name: Run E2E (Windows)
         if: runner.os == 'Windows'
+        shell: pwsh
         working-directory: apps/desktop/e2e
-        run: npm test
+        run: |
+          # WebView2 Runtime >= 150 在高权限（管理员）进程中会忽略 msedgedriver 注入的
+          # WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS（--remote-debugging-port），导致
+          # DevToolsActivePort file doesn't exist（见 MicrosoftEdge/WebView2Feedback#5645、tauri-apps/wry#1782）。
+          # GitHub Windows runner 默认以管理员权限运行，这里通过 gsudo 降级到 Medium 完整性级别再启动测试。
+          choco install gsudo -y --no-progress
+          icacls "$env:GITHUB_WORKSPACE" /grant "Everyone:(OI)(CI)F" /Q
+          icacls "$env:RUNNER_TEMP" /grant "Everyone:(OI)(CI)F" /Q
+          gsudo --integrity Medium npm.cmd test
       - name: Diagnose (Windows)
         if: failure() && runner.os == 'Windows'
         shell: pwsh
