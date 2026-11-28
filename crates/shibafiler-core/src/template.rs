@@ -755,8 +755,8 @@ mod tests {
         );
         assert!(!render("{system.os}").unwrap().is_empty());
         assert!(!render("{system.host}").unwrap().is_empty());
-        unsafe { std::env::set_var("FOLDO_TEST_VAR", "a:b") };
-        assert_eq!(render("{env.FOLDO_TEST_VAR}").unwrap(), "a:b");
+        unsafe { std::env::set_var("SHIBAFILER_TEST_VAR", "a:b") };
+        assert_eq!(render("{env.SHIBAFILER_TEST_VAR}").unwrap(), "a:b");
     }
 
     #[test]

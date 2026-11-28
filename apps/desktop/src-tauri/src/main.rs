@@ -60,7 +60,7 @@ fn main() {
             }
             Ok(())
         })
-        // 关闭主窗口时收到托盘里继续运行；从托盘菜单“退出 Foldo”才真正退出
+        // 关闭主窗口时收到托盘里继续运行；从托盘菜单“退出 ShibaFiler”才真正退出
         .on_window_event(|window, event| {
             if matches!(event, WindowEvent::Destroyed) {
                 regex_window::forget(window.app_handle(), window.label());
@@ -135,7 +135,7 @@ fn main() {
             commands::reveal,
         ])
         .build(tauri::generate_context!())
-        .expect("Foldo 启动失败");
+        .expect("ShibaFiler 启动失败");
 
     app.run(|app, event| {
         if matches!(event, tauri::RunEvent::ExitRequested { .. }) {

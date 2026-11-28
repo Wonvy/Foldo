@@ -43,7 +43,7 @@ pub async fn open_regex_lab(app: tauri::AppHandle, session: Session) -> Result<(
         &name,
         tauri::WebviewUrl::App(format!("index.html#regex/{}", session.id).into()),
     )
-    .title(foldo_core::t!("Foldo — 正则助手"))
+    .title(shibafiler_core::t!("ShibaFiler — 正则助手"))
     .inner_size(1060.0, 780.0)
     .min_inner_size(760.0, 560.0)
     .resizable(true)
@@ -84,7 +84,7 @@ pub async fn apply_regex_lab(
     if !session.can_apply {
         return Err("No target condition".into());
     }
-    foldo_core::regex_debug::test(&pattern, "", case_sensitive)?;
+    shibafiler_core::regex_debug::test(&pattern, "", case_sensitive)?;
     session.pattern = pattern;
     session.case_sensitive = case_sensitive;
     app.emit_to("main", &format!("regex-result-{id}"), session)

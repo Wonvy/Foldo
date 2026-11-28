@@ -1,17 +1,17 @@
 //! 后台自动整理：监听整理文件夹，文件有变动时（以及每分钟兜底一次）按规则检查。
 //!
-//! - 提醒模式：发现可以整理的文件时发通知，由用户打开 Foldo 确认
+//! - 提醒模式：发现可以整理的文件时发通知，由用户打开 ShibaFiler 确认
 //! - 自动模式：直接执行可以撤销的操作；“移到回收站”仍留给用户确认
 //! - 缓冲期至少 1 分钟，避免移动正在写入的文件
 //! - 执行失败的文件不再反复重试，直到配置改变
 //! - 每次自动整理都会记入历史，可以撤销
 
 use crate::commands::{AppState, current_config};
-use foldo_core::config::AutoMode;
-use foldo_core::paths::path_key;
-use foldo_core::{RuleSet, build_plan, execute};
 use notify::{RecommendedWatcher, RecursiveMode, Watcher};
 use serde::Serialize;
+use shibafiler_core::config::AutoMode;
+use shibafiler_core::paths::path_key;
+use shibafiler_core::{RuleSet, build_plan, execute};
 use std::collections::HashSet;
 use std::path::PathBuf;
 use std::sync::mpsc::{self, RecvTimeoutError, Sender};
@@ -125,7 +125,7 @@ pub fn spawn(app: AppHandle) {
     let (tx, rx) = mpsc::channel::<()>();
     let _ = WAKER.set(Mutex::new(Some(tx.clone())));
     std::thread::Builder::new()
-        .name("foldo-watch".into())
+        .name("shibafiler-watch".into())
         .spawn(move || {
             let mut _watcher: Option<RecommendedWatcher> = None;
             let mut watched: Vec<(PathBuf, bool)> = Vec::new();
@@ -213,7 +213,7 @@ pub fn spawn(app: AppHandle) {
 }
 
 fn schedule_file() -> PathBuf {
-    foldo_core::paths::default_data_dir().join("schedule-last")
+    shibafiler_core::paths::default_data_dir().join("schedule-last")
 }
 
 /// 上次定时整理的时间（没有记录时为 None）。
@@ -301,8 +301,8 @@ fn cycle(
                                 .len();
                             notify(
                                 app,
-                                &foldo_core::t!("Foldo 已自动整理"),
-                                &foldo_core::t!(
+                                &shibafiler_core::t!("ShibaFiler 已自动整理"),
+                                &shibafiler_core::t!(
                                     "整理了 {files} 个文件，可在“历史”里撤销",
                                     files = files
                                 ),
@@ -321,17 +321,17 @@ fn cycle(
     // 只在待确认的数量增加时提醒，避免每分钟都弹
     if pending > *last_notified {
         let body = if mode == AutoMode::Run {
-            foldo_core::t!(
-                "有 {pending} 个文件要移到回收站，请打开 Foldo 确认",
+            shibafiler_core::t!(
+                "有 {pending} 个文件要移到回收站，请打开 ShibaFiler 确认",
                 pending = pending
             )
         } else {
-            foldo_core::t!(
-                "有 {pending} 个文件可以整理，打开 Foldo 查看",
+            shibafiler_core::t!(
+                "有 {pending} 个文件可以整理，打开 ShibaFiler 查看",
                 pending = pending
             )
         };
-        notify(app, "Foldo", &body);
+        notify(app, "ShibaFiler", &body);
     }
     *last_notified = pending;
 
@@ -351,11 +351,11 @@ fn cycle(
 /// 有文件因为缓冲期或正被占用而暂缓时，算出什么时候该再看一次：
 /// 缓冲期按最早到期的那个文件算（至少 5 秒、最多 1 分钟），被占用的文件 1 分钟后再看。
 fn recheck_after(
-    plan: &foldo_core::Plan,
+    plan: &shibafiler_core::Plan,
     buffer: Duration,
     now: chrono::DateTime<chrono::Local>,
 ) -> Option<Duration> {
-    use foldo_core::SkipKind;
+    use shibafiler_core::SkipKind;
     let mut next: Option<Duration> = None;
     let mut sooner = |d: Duration| next = Some(next.map_or(d, |n| n.min(d)));
     for s in &plan.skipped {

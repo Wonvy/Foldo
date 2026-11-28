@@ -1,8 +1,8 @@
 use anyhow::{Context, Result, bail};
 use clap::{CommandFactory, FromArgMatches, Parser, Subcommand};
-use foldo_core::journal::status;
-use foldo_core::paths::{default_data_dir, default_rules_path, display};
-use foldo_core::{
+use shibafiler_core::journal::status;
+use shibafiler_core::paths::{default_data_dir, default_rules_path, display};
+use shibafiler_core::{
     EXAMPLE_RULES, Journal, OpKind, Plan, RuleSet, SkipKind, build_plan, execute,
     undo_batch_with_depth,
 };
@@ -14,14 +14,14 @@ const LARGE_BATCH: usize = 500;
 
 // i18n-help-start：下面的说明文字是命令行帮助，启动时按语言翻译（翻译完整性测试会检查这一段）
 #[derive(Parser)]
-#[command(name = "foldo", version, about = "Foldo — 按规则整理文件夹")]
+#[command(name = "shibafiler", version, about = "ShibaFiler — 按规则整理文件夹")]
 struct Cli {
-    /// 规则文件路径（默认：系统配置目录下的 foldo/rules.yaml）
-    #[arg(short, long, global = true, env = "FOLDO_RULES")]
+    /// 规则文件路径（默认：系统配置目录下的 shibafiler/rules.yaml）
+    #[arg(short, long, global = true, env = "SHIBAFILER_RULES")]
     rules: Option<PathBuf>,
 
-    /// 数据目录，存放操作日志（默认：系统数据目录下的 foldo）
-    #[arg(long, global = true, env = "FOLDO_HOME")]
+    /// 数据目录，存放操作日志（默认：系统数据目录下的 shibafiler）
+    #[arg(long, global = true, env = "SHIBAFILER_HOME")]
     data_dir: Option<PathBuf>,
 
     #[command(subcommand)]
@@ -71,7 +71,7 @@ enum Cmd {
     },
     /// 撤销一次执行（默认撤销最近一次）
     Undo {
-        /// 批次编号，见 `foldo history`
+        /// 批次编号，见 `shibafiler history`
         batch: Option<i64>,
         /// 跳过确认
         #[arg(short, long)]
@@ -83,7 +83,7 @@ enum Cmd {
 
 /// 把帮助里的说明文字换成当前语言（命令、子命令和参数的说明）。
 fn localize(mut cmd: clap::Command) -> clap::Command {
-    use foldo_core::i18n::tr;
+    use shibafiler_core::i18n::tr;
     if let Some(about) = cmd.get_about().map(|s| s.to_string()) {
         cmd = cmd.about(tr(&about));
     }
@@ -104,21 +104,21 @@ fn localize(mut cmd: clap::Command) -> clap::Command {
     cmd
 }
 
-/// 命令行的语言：环境变量 FOLDO_LANG 优先，其次是系统的 LC_ALL / LC_MESSAGES / LANG；都没有时用简体中文。
+/// 命令行的语言：环境变量 SHIBAFILER_LANG 优先，其次是系统的 LC_ALL / LC_MESSAGES / LANG；都没有时用简体中文。
 fn init_locale() {
-    let lang = ["FOLDO_LANG", "LC_ALL", "LC_MESSAGES", "LANG"]
+    let lang = ["SHIBAFILER_LANG", "LC_ALL", "LC_MESSAGES", "LANG"]
         .iter()
         .filter_map(|k| std::env::var(k).ok())
         .find(|v| !v.is_empty() && v != "C" && v != "POSIX");
     if let Some(l) = lang {
-        foldo_core::i18n::set_locale(&l);
+        shibafiler_core::i18n::set_locale(&l);
     }
 }
 
 fn main() {
     init_locale();
     if let Err(e) = run() {
-        eprintln!("{}", foldo_core::t!("错误: {e}", e = format!("{e:#}")));
+        eprintln!("{}", shibafiler_core::t!("错误: {e}", e = format!("{e:#}")));
         std::process::exit(1);
     }
 }
@@ -152,19 +152,19 @@ fn run() -> Result<()> {
             if plan.ops.len() > LARGE_BATCH {
                 println!(
                     "{}",
-                    foldo_core::t!(
+                    shibafiler_core::t!(
                         "\n⚠ 本次操作数量较多（{a0} 项），请仔细核对。",
                         a0 = plan.ops.len()
                     )
                 );
             }
             if !yes
-                && !confirm(&foldo_core::t!(
+                && !confirm(&shibafiler_core::t!(
                     "\n执行以上 {a0} 项操作？",
                     a0 = plan.ops.len()
                 ))?
             {
-                println!("{}", foldo_core::t!("已取消。"));
+                println!("{}", shibafiler_core::t!("已取消。"));
                 return Ok(());
             }
             let journal = Journal::open_in(&data_dir)?;
@@ -172,7 +172,7 @@ fn run() -> Result<()> {
             journal.prune(rules.keep_history_days)?;
             println!(
                 "{}",
-                foldo_core::t!(
+                shibafiler_core::t!(
                     "\n✓ 批次 #{a0}：完成 {a1} 项，跳过 {a2} 项，失败 {a3} 项。",
                     a0 = report.batch_id,
                     a1 = report.done,
@@ -189,13 +189,13 @@ fn run() -> Result<()> {
             if report.done > 0 {
                 println!(
                     "{}",
-                    foldo_core::t!("如需撤销：foldo undo {a0}", a0 = report.batch_id)
+                    shibafiler_core::t!("如需撤销：shibafiler undo {a0}", a0 = report.batch_id)
                 );
             }
             if !report.failed.is_empty() {
                 bail!(
                     "{}",
-                    foldo_core::t!("有 {a0} 项操作失败", a0 = report.failed.len())
+                    shibafiler_core::t!("有 {a0} 项操作失败", a0 = report.failed.len())
                 );
             }
             Ok(())
@@ -203,7 +203,9 @@ fn run() -> Result<()> {
         Cmd::History { limit } => history(&data_dir, limit),
         Cmd::Undo { batch, yes } => {
             let depth = if rules_path.exists() {
-                foldo_core::load_rule_file(&rules_path)?.settings.undo_depth
+                shibafiler_core::load_rule_file(&rules_path)?
+                    .settings
+                    .undo_depth
             } else {
                 1
             };
@@ -217,8 +219,8 @@ fn load(path: &Path) -> Result<RuleSet> {
     if !path.exists() {
         bail!(
             "{}",
-            foldo_core::t!(
-                "规则文件不存在：{a0}\n可以先运行 `foldo init` 生成示例规则，或用 --rules 指定路径。",
+            shibafiler_core::t!(
+                "规则文件不存在：{a0}\n可以先运行 `shibafiler init` 生成示例规则，或用 --rules 指定路径。",
                 a0 = display(path)
             )
         );
@@ -230,7 +232,7 @@ fn init(path: &Path, force: bool) -> Result<()> {
     if path.exists() && !force {
         bail!(
             "{}",
-            foldo_core::t!(
+            shibafiler_core::t!(
                 "规则文件已存在：{a0}（使用 --force 覆盖）",
                 a0 = display(path)
             )
@@ -238,15 +240,18 @@ fn init(path: &Path, force: bool) -> Result<()> {
     }
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent)
-            .with_context(|| foldo_core::t!("无法创建目录 {a0}", a0 = display(parent)))?;
+            .with_context(|| shibafiler_core::t!("无法创建目录 {a0}", a0 = display(parent)))?;
     }
     std::fs::write(path, EXAMPLE_RULES)
-        .with_context(|| foldo_core::t!("无法写入 {a0}", a0 = display(path)))?;
+        .with_context(|| shibafiler_core::t!("无法写入 {a0}", a0 = display(path)))?;
     println!(
         "{}",
-        foldo_core::t!("✓ 已生成示例规则：{a0}", a0 = display(path))
+        shibafiler_core::t!("✓ 已生成示例规则：{a0}", a0 = display(path))
     );
-    println!("{}", foldo_core::t!("编辑后运行 `foldo plan` 预览效果。"));
+    println!(
+        "{}",
+        shibafiler_core::t!("编辑后运行 `shibafiler plan` 预览效果。")
+    );
     Ok(())
 }
 
@@ -255,7 +260,7 @@ fn check(path: &Path) -> Result<()> {
     let enabled = rules.rules.iter().filter(|r| r.enabled).count();
     println!(
         "{}",
-        foldo_core::t!(
+        shibafiler_core::t!(
             "✓ 规则文件有效：{a0}，共 {a1} 条规则，{a2} 条启用",
             a0 = display(path),
             a1 = rules.rules.len(),
@@ -265,7 +270,7 @@ fn check(path: &Path) -> Result<()> {
     for r in &rules.rules {
         println!("  {} {}", if r.enabled { "●" } else { "○" }, r.name);
     }
-    println!("{}", foldo_core::t!("整理文件夹："));
+    println!("{}", shibafiler_core::t!("整理文件夹："));
     for f in &rules.folders {
         let names: Vec<&str> = f
             .rules
@@ -276,14 +281,14 @@ fn check(path: &Path) -> Result<()> {
             "  {}{}  →  {}",
             display(&f.path),
             if f.recursive {
-                foldo_core::t!("（含子文件夹）")
+                shibafiler_core::t!("（含子文件夹）")
             } else {
                 String::new()
             },
             if names.is_empty() {
-                foldo_core::t!("（没有使用规则）")
+                shibafiler_core::t!("（没有使用规则）")
             } else {
-                names.join(&foldo_core::t!("、"))
+                names.join(&shibafiler_core::t!("、"))
             }
         );
     }
@@ -291,7 +296,7 @@ fn check(path: &Path) -> Result<()> {
 }
 
 fn label(kind: OpKind) -> String {
-    foldo_core::i18n::tr(match kind {
+    shibafiler_core::i18n::tr(match kind {
         OpKind::Move => "移动",
         OpKind::Copy => "复制",
         OpKind::Extract => "解压",
@@ -318,7 +323,7 @@ fn print_plan(plan: &Plan) {
                 .map(|n| n.to_string_lossy().into_owned())
                 .unwrap_or_default(),
             (_, Some(d)) => display(d),
-            (_, None) => foldo_core::t!("回收站"),
+            (_, None) => shibafiler_core::t!("回收站"),
         };
         let src = if op.kind == OpKind::Rename {
             op.src
@@ -349,7 +354,7 @@ fn print_plan(plan: &Plan) {
     if !notable.is_empty() {
         println!(
             "{}",
-            foldo_core::t!("\n需要留意（{a0} 个）：", a0 = notable.len())
+            shibafiler_core::t!("\n需要留意（{a0} 个）：", a0 = notable.len())
         );
         for s in notable {
             println!("  - {}  ({})", display(&s.path), s.reason);
@@ -363,12 +368,12 @@ fn print_plan(plan: &Plan) {
     if !summary.is_empty() {
         println!(
             "{}",
-            foldo_core::t!("\n保持原位：{a0}", a0 = summary.join("，"))
+            shibafiler_core::t!("\n保持原位：{a0}", a0 = summary.join("，"))
         );
     }
     println!(
         "{}",
-        foldo_core::t!(
+        shibafiler_core::t!(
             "\n扫描 {a0} 个文件，命中 {a1} 个，已在目标位置 {a2} 个，计划 {a3} 项操作。",
             a0 = plan.scanned,
             a1 = plan.matched,
@@ -377,7 +382,7 @@ fn print_plan(plan: &Plan) {
         )
     );
     if plan.is_empty() {
-        println!("{}", foldo_core::t!("没有需要处理的文件。"));
+        println!("{}", shibafiler_core::t!("没有需要处理的文件。"));
     }
 }
 
@@ -385,7 +390,7 @@ fn history(data_dir: &Path, limit: usize) -> Result<()> {
     let journal = Journal::open_in(data_dir)?;
     let batches = journal.batches(limit)?;
     if batches.is_empty() {
-        println!("{}", foldo_core::t!("还没有执行记录。"));
+        println!("{}", shibafiler_core::t!("还没有执行记录。"));
         return Ok(());
     }
     for b in batches {
@@ -394,7 +399,7 @@ fn history(data_dir: &Path, limit: usize) -> Result<()> {
             b.id,
             b.started_at,
             b.source,
-            foldo_core::t!("{n} 项", n = b.op_count),
+            shibafiler_core::t!("{n} 项", n = b.op_count),
             status_label(&b.status)
         );
     }
@@ -402,7 +407,7 @@ fn history(data_dir: &Path, limit: usize) -> Result<()> {
 }
 
 fn status_label(s: &str) -> String {
-    foldo_core::i18n::tr(match s {
+    shibafiler_core::i18n::tr(match s {
         status::RUNNING => "执行中/中断",
         status::DONE => "完成",
         status::FAILED => "失败",
@@ -420,56 +425,56 @@ fn undo(data_dir: &Path, batch: Option<i64>, yes: bool, depth: u8) -> Result<()>
         None => match journal.next_undoable(depth)? {
             Some(id) => id,
             None => {
-                println!("{}", foldo_core::t!("没有可以撤销的执行记录。"));
+                println!("{}", shibafiler_core::t!("没有可以撤销的执行记录。"));
                 return Ok(());
             }
         },
     };
     let Some(info) = journal.batch(id)? else {
-        bail!("{}", foldo_core::t!("找不到批次 #{id}", id = id));
+        bail!("{}", shibafiler_core::t!("找不到批次 #{id}", id = id));
     };
     if !yes
-        && !confirm(&foldo_core::t!(
+        && !confirm(&shibafiler_core::t!(
             "撤销批次 #{id}（{a0}，{a1} 项操作）？",
             id = id,
             a0 = info.started_at,
             a1 = info.op_count
         ))?
     {
-        println!("{}", foldo_core::t!("已取消。"));
+        println!("{}", shibafiler_core::t!("已取消。"));
         return Ok(());
     }
     let report = undo_batch_with_depth(&journal, id, depth)?;
     println!(
         "{}",
-        foldo_core::t!("✓ 已恢复 {a0} 个文件。", a0 = report.restored)
+        shibafiler_core::t!("✓ 已恢复 {a0} 个文件。", a0 = report.restored)
     );
     if !report.in_trash.is_empty() {
         println!(
             "{}",
-            foldo_core::t!("以下文件已在系统回收站中，请手动还原：")
+            shibafiler_core::t!("以下文件已在系统回收站中，请手动还原：")
         );
         for p in &report.in_trash {
             println!("  - {}", display(p));
         }
     }
     if !report.failed.is_empty() {
-        println!("{}", foldo_core::t!("以下文件无法撤销："));
+        println!("{}", shibafiler_core::t!("以下文件无法撤销："));
         for (p, e) in &report.failed {
             println!("  ✗ {}  ({e})", display(p));
         }
         bail!(
             "{}",
-            foldo_core::t!("有 {a0} 项无法撤销", a0 = report.failed.len())
+            shibafiler_core::t!("有 {a0} 项无法撤销", a0 = report.failed.len())
         );
     }
     Ok(())
 }
 
 fn inspect(path: &Path, all: bool, rules_path: &Path) -> Result<()> {
-    use foldo_core::fields::{self, Value};
-    let mut file = foldo_core::meta::FileCtx::from_path(path)
-        .with_context(|| foldo_core::t!("无法读取 {a0}", a0 = display(path)))?;
+    use shibafiler_core::fields::{self, Value};
+    let mut file = shibafiler_core::meta::FileCtx::from_path(path)
+        .with_context(|| shibafiler_core::t!("无法读取 {a0}", a0 = display(path)))?;
     if rules_path.exists() {
         file.set_categories(&load(rules_path)?.categories);
     }
@@ -481,13 +486,15 @@ fn inspect(path: &Path, all: bool, rules_path: &Path) -> Result<()> {
         }
         if def.group != group {
             group = def.group;
-            println!("\n{}", foldo_core::i18n::tr(group));
+            println!("\n{}", shibafiler_core::i18n::tr(group));
         }
         let shown = match &value {
-            Some(Value::Size(b)) => foldo_core::t!("{b} 字节（{a0}）", b = b, a0 = human_size(*b)),
+            Some(Value::Size(b)) => {
+                shibafiler_core::t!("{b} 字节（{a0}）", b = b, a0 = human_size(*b))
+            }
             Some(v) => format!(
                 "{}{}",
-                foldo_core::i18n::tr(&v.display()),
+                shibafiler_core::i18n::tr(&v.display()),
                 def.unit
                     .filter(|u| !u.contains('/'))
                     .map(|u| format!(" {u}"))
@@ -498,7 +505,7 @@ fn inspect(path: &Path, all: bool, rules_path: &Path) -> Result<()> {
         println!(
             "  {:<20} {:<10} {shown}",
             def.key,
-            foldo_core::i18n::tr(def.label)
+            shibafiler_core::i18n::tr(def.label)
         );
     }
     Ok(())

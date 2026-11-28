@@ -136,7 +136,7 @@ export default function FloatApp() {
   const changeView = (next: View) => {
     setView(next);
     try {
-      localStorage.setItem("foldo.float.view", next);
+      localStorage.setItem("shibafiler.float.view", next);
     } catch {
       /* Storage is optional. */
     }

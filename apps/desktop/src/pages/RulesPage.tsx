@@ -132,7 +132,7 @@ export default function RulesPage({
 
   const exportRules = async (names: string[]) => {
     setError(null);
-    const file = names.length === 1 ? `${names[0]}.yaml` : t("Foldo 规则.yaml");
+    const file = names.length === 1 ? `${names[0]}.yaml` : t("ShibaFiler 规则.yaml");
     const path = await pickSavePath(t("导出规则"), file);
     if (!path) return;
     try {

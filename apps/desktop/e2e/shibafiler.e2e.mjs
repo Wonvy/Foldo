@@ -1,10 +1,10 @@
-// 在真实的 Foldo 窗口里跑一遍主流程：看到整理建议 → 执行 → 撤销 → 新建规则并用在文件夹上 → 切换语言。
+// 在真实的 ShibaFiler 窗口里跑一遍主流程：看到整理建议 → 执行 → 撤销 → 新建规则并用在文件夹上 → 切换语言。
 //
 // 经由 tauri-driver（WebDriver）驱动应用，只能在 Windows 和 Linux 上运行（macOS 的 WebView 没有 WebDriver）。
 // 每次运行都在临时目录里准备沙盒文件夹和配置，不会碰到真实文件。
 //
 // 环境变量：
-//   FOLDO_APP      应用程序路径，默认 target/debug/foldo-desktop(.exe)
+//   SHIBAFILER_APP      应用程序路径，默认 target/debug/shibafiler-desktop(.exe)
 //   TAURI_DRIVER   tauri-driver 路径，默认从 PATH 里找
 //   NATIVE_DRIVER  Windows 上 msedgedriver.exe 的路径
 import assert from "node:assert/strict";
@@ -21,13 +21,13 @@ import { Builder, By, Capabilities, until } from "selenium-webdriver";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "../../..");
 const exe = process.platform === "win32" ? ".exe" : "";
-const app = process.env.FOLDO_APP ?? path.join(repo, "target/debug", `foldo-desktop${exe}`);
+const app = process.env.SHIBAFILER_APP ?? path.join(repo, "target/debug", `shibafiler-desktop${exe}`);
 const artifacts = path.join(here, "artifacts");
 const execFileAsync = promisify(execFile);
 
 // ---------- 沙盒 ----------
 
-const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), "foldo-e2e-"));
+const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), "shibafiler-e2e-"));
 const inbox = path.join(sandbox, "inbox");
 const data = path.join(sandbox, "data");
 const rulesFile = path.join(sandbox, "rules.yaml");
@@ -119,7 +119,7 @@ before(async () => {
     const args = process.env.NATIVE_DRIVER ? ["--native-driver", process.env.NATIVE_DRIVER] : [];
     driverProc = spawn(process.env.TAURI_DRIVER ?? "tauri-driver", args, {
       // 应用从 tauri-driver 继承环境变量：使用沙盒里的配置和数据目录，界面固定为简体中文
-      env: { ...process.env, FOLDO_RULES: rulesFile, FOLDO_HOME: data },
+      env: { ...process.env, SHIBAFILER_RULES: rulesFile, SHIBAFILER_HOME: data },
       stdio: ["ignore", "pipe", "pipe"],
     });
     driverProc.stdout.on("data", (d) => (driverLog += d));
@@ -132,7 +132,7 @@ before(async () => {
     driver = await new Builder().withCapabilities(caps).usingServer("http://127.0.0.1:4444/").build();
     await driver.manage().setTimeouts({ implicit: 0 });
     // The frontend follows browser language, independently from native locale settings.
-    await driver.executeScript("localStorage.setItem('foldo.lang', 'zh-CN'); location.reload();");
+    await driver.executeScript("localStorage.setItem('shibafiler.lang', 'zh-CN'); location.reload();");
     await driver.wait(async () => (await driver.executeScript("return document.documentElement.lang")) === "zh-CN", 20_000);
   } catch (err) {
     report("启动", err);
@@ -197,7 +197,7 @@ step("重复打开只保留已有实例", async () => {
   if (process.platform === "linux") {
     const { stdout } = await execFileAsync("dbus-send", [
       "--session", "--print-reply", "--dest=org.freedesktop.DBus", "/org/freedesktop/DBus",
-      "org.freedesktop.DBus.NameHasOwner", "string:com.wonvy.foldo.SingleInstance",
+      "org.freedesktop.DBus.NameHasOwner", "string:com.wonvy.shibafiler.SingleInstance",
     ], { timeout: 5_000 });
     assert.match(stdout, /boolean true/, "原实例未注册到测试会话总线");
   }
@@ -205,7 +205,7 @@ step("重复打开只保留已有实例", async () => {
   await Promise.all(
     [[], [], ["--hidden"]].map((args) =>
       execFileAsync(app, args, {
-        env: { ...process.env, FOLDO_RULES: rulesFile, FOLDO_HOME: data },
+        env: { ...process.env, SHIBAFILER_RULES: rulesFile, SHIBAFILER_HOME: data },
         timeout: 15_000,
         windowsHide: true,
       }),

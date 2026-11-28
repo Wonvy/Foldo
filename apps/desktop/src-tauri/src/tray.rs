@@ -2,7 +2,7 @@
 
 use crate::commands::{current_config, toggle_float_window, write_config};
 use crate::watch::{self, WatchStatus};
-use foldo_core::config::AutoMode;
+use shibafiler_core::config::AutoMode;
 use tauri::image::Image;
 use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
@@ -23,7 +23,7 @@ const MODES: [AutoMode; 3] = [AutoMode::Off, AutoMode::Notify, AutoMode::Run];
 
 pub fn build(app: &AppHandle) -> tauri::Result<()> {
     // 有待确认的文件时可以点，点了打开主窗口并扫描
-    use foldo_core::i18n::tr;
+    use shibafiler_core::i18n::tr;
     let status = MenuItem::with_id(app, "status", tr("自动整理：关闭"), false, None::<&str>)?;
     let run_now = MenuItem::with_id(app, "run_now", tr("立即整理"), true, None::<&str>)?;
     let m_off = CheckMenuItem::with_id(
@@ -51,9 +51,9 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
         None::<&str>,
     )?;
     let profiles = Submenu::with_id(app, "profiles", tr("配置方案"), false)?;
-    let open = MenuItem::with_id(app, "open", tr("打开 Foldo"), true, None::<&str>)?;
+    let open = MenuItem::with_id(app, "open", tr("打开 ShibaFiler"), true, None::<&str>)?;
     let float = MenuItem::with_id(app, "float", tr("悬浮窗"), true, None::<&str>)?;
-    let quit = MenuItem::with_id(app, "quit", tr("退出 Foldo"), true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", tr("退出 ShibaFiler"), true, None::<&str>)?;
     let menu = Menu::with_items(
         app,
         &[
@@ -74,8 +74,8 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
         ],
     )?;
 
-    let mut builder = TrayIconBuilder::with_id("foldo")
-        .tooltip("Foldo")
+    let mut builder = TrayIconBuilder::with_id("shibafiler")
+        .tooltip("ShibaFiler")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, e| match e.id().as_ref() {
@@ -128,9 +128,9 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
         modes: [m_off, m_notify, m_run],
         fixed: vec![
             (run_now, "立即整理"),
-            (open, "打开 Foldo"),
+            (open, "打开 ShibaFiler"),
             (float, "悬浮窗"),
-            (quit, "退出 Foldo"),
+            (quit, "退出 ShibaFiler"),
         ],
         profiles,
     });
@@ -177,11 +177,11 @@ pub fn relabel(app: &AppHandle) {
         return;
     };
     for (item, zh) in &t.fixed {
-        let _ = item.set_text(foldo_core::i18n::tr(zh));
+        let _ = item.set_text(shibafiler_core::i18n::tr(zh));
     }
-    let _ = t.profiles.set_text(foldo_core::i18n::tr("配置方案"));
+    let _ = t.profiles.set_text(shibafiler_core::i18n::tr("配置方案"));
     for (item, zh) in t.modes.iter().zip(MODE_LABELS) {
-        let _ = item.set_text(foldo_core::i18n::tr(zh));
+        let _ = item.set_text(shibafiler_core::i18n::tr(zh));
     }
     let status = app
         .state::<crate::watch::WatchState>()
@@ -214,14 +214,18 @@ pub fn refresh(app: &AppHandle, st: &WatchStatus) {
         return;
     };
     let text = match st.mode {
-        "notify" if st.pending > 0 => foldo_core::t!("有 {a0} 个文件可以整理", a0 = st.pending),
-        "notify" => foldo_core::t!("自动整理：发现文件时提醒"),
-        "run" if st.pending > 0 => foldo_core::t!("自动整理中 · {a0} 个待确认", a0 = st.pending),
+        "notify" if st.pending > 0 => {
+            shibafiler_core::t!("有 {a0} 个文件可以整理", a0 = st.pending)
+        }
+        "notify" => shibafiler_core::t!("自动整理：发现文件时提醒"),
+        "run" if st.pending > 0 => {
+            shibafiler_core::t!("自动整理中 · {a0} 个待确认", a0 = st.pending)
+        }
         "run" => match &st.last_check {
-            Some(t) => foldo_core::t!("自动整理中 · {t} 检查过", t = t),
-            None => foldo_core::t!("自动整理中"),
+            Some(t) => shibafiler_core::t!("自动整理中 · {t} 检查过", t = t),
+            None => shibafiler_core::t!("自动整理中"),
         },
-        _ => foldo_core::t!("自动整理：关闭"),
+        _ => shibafiler_core::t!("自动整理：关闭"),
     };
     let _ = t.status.set_text(text);
     let _ = t.status.set_enabled(st.pending > 0);

@@ -1,4 +1,4 @@
-//! Foldo 核心引擎：规则解析 → 扫描 → 匹配 → 生成计划 → 执行 → 记录日志 → 撤销。
+//! ShibaFiler 核心引擎：规则解析 → 扫描 → 匹配 → 生成计划 → 执行 → 记录日志 → 撤销。
 //!
 //! 这个 crate 不依赖任何 UI，CLI 和以后的 Tauri GUI 都只是它外面的一层。
 
@@ -25,7 +25,7 @@ pub mod template;
 pub mod undo;
 pub mod units;
 
-/// 内置的示例规则，`foldo init` 和图形界面的“生成示例规则”都用它。
+/// 内置的示例规则，`shibafiler init` 和图形界面的“生成示例规则”都用它。
 pub const EXAMPLE_RULES: &str = include_str!("../../../examples/rules.yaml");
 
 pub use config::RuleFile;

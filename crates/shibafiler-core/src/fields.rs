@@ -1,6 +1,6 @@
 //! 字段注册表：规则能用到的全部文件属性。
 //!
-//! 条件、路径变量、图形界面的字段选择器和 `foldo inspect` 都从这一张表生成，保证处处一致。
+//! 条件、路径变量、图形界面的字段选择器和 `shibafiler inspect` 都从这一张表生成，保证处处一致。
 //! 每个字段有固定的类型，类型决定能用哪些运算符。读不到的字段（如普通 PDF 的 `image.width`）
 //! 视为“不存在”。
 
@@ -889,7 +889,7 @@ pub fn field(key: &str) -> Option<&'static FieldDef> {
     FIELDS.iter().find(|f| f.key == key)
 }
 
-/// 一个文件的全部属性（用于“查看文件属性”和 `foldo inspect`）。
+/// 一个文件的全部属性（用于“查看文件属性”和 `shibafiler inspect`）。
 pub fn inspect(file: &FileCtx) -> Vec<(&'static FieldDef, Option<Value>)> {
     FIELDS.iter().map(|f| (f, (f.get)(file))).collect()
 }

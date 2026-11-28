@@ -1,7 +1,7 @@
 //! 文件夹规则：按文件夹类型、内容类型、里面的项目名分类，整个文件夹一起移动、压缩、撤销。
 
-use foldo_core::journal::status;
-use foldo_core::{
+use shibafiler_core::journal::status;
+use shibafiler_core::{
     Journal, RuleSet, SkipKind, build_plan, build_plan_for_paths, execute, undo_batch,
 };
 use std::fs;
@@ -79,7 +79,7 @@ rules:
     RuleSet::from_yaml(&yaml).unwrap_or_else(|err| panic!("{err}\n{yaml}"))
 }
 
-fn dst_of(plan: &foldo_core::Plan, name: &str) -> Option<PathBuf> {
+fn dst_of(plan: &shibafiler_core::Plan, name: &str) -> Option<PathBuf> {
     plan.ops
         .iter()
         .rfind(|o| o.origin.file_name().unwrap() == name)

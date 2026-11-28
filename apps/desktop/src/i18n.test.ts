@@ -59,7 +59,7 @@ describe("界面语言", () => {
       strings: { 整理: "정리", 设置: "설정" },
     });
 
-    const flat = mod.parseLocalePack(JSON.stringify({ 整理: "Trier", 设置: "Paramètres" }), "foldo-lang-fr.json");
+    const flat = mod.parseLocalePack(JSON.stringify({ 整理: "Trier", 设置: "Paramètres" }), "shibafiler-lang-fr.json");
     expect(flat).toEqual({
       code: "fr",
       name: "fr",

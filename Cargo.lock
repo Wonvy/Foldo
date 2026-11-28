@@ -1336,73 +1336,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 
 [[package]]
-name = "foldo-cli"
-version = "0.2.13"
-dependencies = [
- "anyhow",
- "clap",
- "dirs 7.0.0",
- "foldo-core",
- "serde_json",
-]
-
-[[package]]
-name = "foldo-core"
-version = "0.2.13"
-dependencies = [
- "chrono",
- "dirs 7.0.0",
- "filetime",
- "flate2",
- "gethostname",
- "globset",
- "imagesize",
- "infer",
- "lofty",
- "lopdf",
- "mslnk",
- "nom-exif",
- "plist",
- "quick-xml 0.42.0",
- "regex",
- "rusqlite",
- "serde",
- "serde_json",
- "serde_yaml_ng",
- "sevenz-rust2",
- "tar",
- "tempfile",
- "trash",
- "unrar",
- "walkdir",
- "xattr",
- "zip",
-]
-
-[[package]]
-name = "foldo-desktop"
-version = "0.2.13"
-dependencies = [
- "chrono",
- "dirs 7.0.0",
- "foldo-core",
- "notify",
- "reqwest",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tauri-plugin-autostart",
- "tauri-plugin-dialog",
- "tauri-plugin-notification",
- "tauri-plugin-opener",
- "tauri-plugin-single-instance",
- "tauri-plugin-updater",
- "tempfile",
- "windows",
-]
-
-[[package]]
 name = "foreign-types"
 version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4243,6 +4176,73 @@ dependencies = [
  "cfg-if",
  "cpufeatures 0.3.1",
  "digest 0.11.3",
+]
+
+[[package]]
+name = "shibafiler-cli"
+version = "0.2.13"
+dependencies = [
+ "anyhow",
+ "clap",
+ "dirs 7.0.0",
+ "serde_json",
+ "shibafiler-core",
+]
+
+[[package]]
+name = "shibafiler-core"
+version = "0.2.13"
+dependencies = [
+ "chrono",
+ "dirs 7.0.0",
+ "filetime",
+ "flate2",
+ "gethostname",
+ "globset",
+ "imagesize",
+ "infer",
+ "lofty",
+ "lopdf",
+ "mslnk",
+ "nom-exif",
+ "plist",
+ "quick-xml 0.42.0",
+ "regex",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "serde_yaml_ng",
+ "sevenz-rust2",
+ "tar",
+ "tempfile",
+ "trash",
+ "unrar",
+ "walkdir",
+ "xattr",
+ "zip",
+]
+
+[[package]]
+name = "shibafiler-desktop"
+version = "0.2.13"
+dependencies = [
+ "chrono",
+ "dirs 7.0.0",
+ "notify",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "shibafiler-core",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-autostart",
+ "tauri-plugin-dialog",
+ "tauri-plugin-notification",
+ "tauri-plugin-opener",
+ "tauri-plugin-single-instance",
+ "tauri-plugin-updater",
+ "tempfile",
+ "windows",
 ]
 
 [[package]]

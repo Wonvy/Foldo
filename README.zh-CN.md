@@ -1,28 +1,28 @@
 <div align="center">
-  <img src="apps/desktop/app-icon.svg" width="76" alt="Foldo 图标" />
-  <h1>Foldo</h1>
+  <img src="apps/desktop/app-icon.svg" width="76" alt="ShibaFiler 图标" />
+  <h1>ShibaFiler</h1>
   <p><strong>你的文件，你的规则，整齐的文件夹。</strong></p>
   <p>适用于 Windows、macOS 和 Linux 的本地文件整理工具。<br />先预览，再整理，需要时可以撤销。</p>
   <p><a href="README.md">English</a> · <strong>简体中文</strong></p>
-  <p><a href="https://github.com/Wonvy/Foldo/releases/latest">下载安装包</a> · <a href="#界面预览">界面预览</a> · <a href="#开始使用">开始使用</a> · <a href="https://github.com/Wonvy/Foldo/issues">反馈问题</a></p>
-  <p><a href="https://github.com/Wonvy/Foldo/actions/workflows/build.yml"><img src="https://github.com/Wonvy/Foldo/actions/workflows/build.yml/badge.svg" alt="构建状态" /></a> <a href="https://github.com/Wonvy/Foldo/releases"><img src="https://img.shields.io/github/v/release/Wonvy/Foldo" alt="最新版本" /></a></p>
+  <p><a href="https://github.com/Wonvy/ShibaFiler/releases/latest">下载安装包</a> · <a href="#界面预览">界面预览</a> · <a href="#开始使用">开始使用</a> · <a href="https://github.com/Wonvy/ShibaFiler/issues">反馈问题</a></p>
+  <p><a href="https://github.com/Wonvy/ShibaFiler/actions/workflows/build.yml"><img src="https://github.com/Wonvy/ShibaFiler/actions/workflows/build.yml/badge.svg" alt="构建状态" /></a> <a href="https://github.com/Wonvy/ShibaFiler/releases"><img src="https://img.shields.io/github/v/release/Wonvy/ShibaFiler" alt="最新版本" /></a></p>
 </div>
 
 ![整理预览](docs/images/tidy.png)
 
 ## 下载
 
-安装包在 **[GitHub Releases](https://github.com/Wonvy/Foldo/releases/latest)** 的 **Assets** 中，无需登录即可下载。请选择安装包，不要下载自动生成的 Source code 源码压缩包。
+安装包在 **[GitHub Releases](https://github.com/Wonvy/ShibaFiler/releases/latest)** 的 **Assets** 中，无需登录即可下载。请选择安装包，不要下载自动生成的 Source code 源码压缩包。
 
 | 平台 | 桌面版下载 | 更新方式 |
 | --- | --- | --- |
-| Windows 10 / 11 · x64 | [安装程序](https://github.com/Wonvy/Foldo/releases/download/v0.2.0/foldo-desktop-v0.2.0-windows-x64-setup.exe) | 应用内下载并安装 |
-| macOS · Apple 芯片 | [DMG 安装包](https://github.com/Wonvy/Foldo/releases/download/v0.2.0/foldo-desktop-v0.2.0-macos-arm64.dmg) | 应用内下载并安装 |
-| Linux · x64 | [AppImage](https://github.com/Wonvy/Foldo/releases/download/v0.2.0/foldo-desktop-v0.2.0-linux-x64.AppImage) · [Debian 安装包](https://github.com/Wonvy/Foldo/releases/download/v0.2.0/foldo-desktop-v0.2.0-linux-x64.deb) | AppImage 支持应用内更新，`.deb` 手动安装新版 |
+| Windows 10 / 11 · x64 | [安装程序](https://github.com/Wonvy/ShibaFiler/releases/download/v0.2.0/shibafiler-desktop-v0.2.0-windows-x64-setup.exe) | 应用内下载并安装 |
+| macOS · Apple 芯片 | [DMG 安装包](https://github.com/Wonvy/ShibaFiler/releases/download/v0.2.0/shibafiler-desktop-v0.2.0-macos-arm64.dmg) | 应用内下载并安装 |
+| Linux · x64 | [AppImage](https://github.com/Wonvy/ShibaFiler/releases/download/v0.2.0/shibafiler-desktop-v0.2.0-linux-x64.AppImage) · [Debian 安装包](https://github.com/Wonvy/ShibaFiler/releases/download/v0.2.0/shibafiler-desktop-v0.2.0-linux-x64.deb) | AppImage 支持应用内更新，`.deb` 手动安装新版 |
 
-上表直达 v0.2.0，后续版本请查看 **[最新发布](https://github.com/Wonvy/Foldo/releases/latest)**。同一页面也提供 Windows x64、macOS ARM64 / x64 和 Linux x64 命令行版，以及 `SHA256SUMS.txt` 校验文件。
+上表直达 v0.2.0，后续版本请查看 **[最新发布](https://github.com/Wonvy/ShibaFiler/releases/latest)**。同一页面也提供 Windows x64、macOS ARM64 / x64 和 Linux x64 命令行版，以及 `SHA256SUMS.txt` 校验文件。
 
-安装程序尚未配置 Windows 代码签名或 Apple 公证，系统可能显示安全提示。自动更新包另有独立的加密签名，安装前由 Foldo 校验。软件界面目前为中文；本说明支持中英文切换，仓库首页默认英文。
+安装程序尚未配置 Windows 代码签名或 Apple 公证，系统可能显示安全提示。自动更新包另有独立的加密签名，安装前由 ShibaFiler 校验。软件界面目前为中文；本说明支持中英文切换，仓库首页默认英文。
 
 ## 功能
 
@@ -68,7 +68,7 @@
 
 没有规则命中的文件保持原位。默认不拆分已有文件夹，开启递归后才处理子文件夹。固定保留、系统目录、下载中的文件和缓冲期内的新文件会被排除。移入回收站的文件需到系统回收站手动还原，其他撤销限制会在预览中说明。
 
-桌面版只运行一个实例。重复打开 Foldo 会显示已有的主窗口，即使窗口已最小化或收进托盘，也不会重复启动后台整理。要完全退出，请使用托盘菜单中的“退出 Foldo”。
+桌面版只运行一个实例。重复打开 ShibaFiler 会显示已有的主窗口，即使窗口已最小化或收进托盘，也不会重复启动后台整理。要完全退出，请使用托盘菜单中的“退出 ShibaFiler”。
 
 悬浮窗会记住开启状态和置顶选择，下次启动时自动恢复。找不到时，可在 **设置 → 通用 → 找回悬浮窗** 将它移回主屏幕右上角。Windows 上默认在同一屏幕的前台应用进入全屏时自动隐藏，退出全屏后恢复；也可以在设置或悬浮窗右键菜单中改为“临时取消置顶”或“保持原样”。手动关闭悬浮窗后不会自动重新打开。
 
@@ -81,17 +81,17 @@
 ## 配置与命令行
 
 ```sh
-foldo --rules rules.yaml check    # 校验配置
-foldo --rules rules.yaml plan     # 预览，不改动文件
-foldo --rules rules.yaml run      # 确认后执行
-foldo history
-foldo undo                       # 撤销最近一批操作
-foldo inspect example.jpg        # 查看文件属性
+shibafiler --rules rules.yaml check    # 校验配置
+shibafiler --rules rules.yaml plan     # 预览，不改动文件
+shibafiler --rules rules.yaml run      # 确认后执行
+shibafiler history
+shibafiler undo                       # 撤销最近一批操作
+shibafiler inspect example.jpg        # 查看文件属性
 ```
 
 [完整配置参考](docs/configuration.zh-CN.md) · [示例规则](examples/rules.yaml)
 
-可用 `FOLDO_RULES` 指定规则文件、`FOLDO_HOME` 指定操作数据目录。
+可用 `SHIBAFILER_RULES` 指定规则文件、`SHIBAFILER_HOME` 指定操作数据目录。
 
 ## 开发与发布
 

@@ -6,7 +6,7 @@ import { api, errorText, type UpdateInfo } from "../api";
 import { t } from "../i18n";
 import { Modal, Spinner } from "./ui";
 
-const SKIPPED_VERSION_KEY = "foldo.update.skipped";
+const SKIPPED_VERSION_KEY = "shibafiler.update.skipped";
 
 export function loadSkippedUpdateVersion(): string | null {
   try {

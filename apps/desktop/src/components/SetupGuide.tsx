@@ -6,7 +6,7 @@ import { t } from "../i18n";
 import { useStore } from "../store";
 import RuleEditor from "./RuleEditor";
 
-const DONE_KEY = "foldo.setupDone";
+const DONE_KEY = "shibafiler.setupDone";
 
 export function setupDone(): boolean {
   try {

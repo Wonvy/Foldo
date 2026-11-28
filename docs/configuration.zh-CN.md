@@ -92,7 +92,7 @@ when:
 
 支持 `20160203 xxx`、`1231 xxx`、`26-12-12 xxx`、`26.11.8 xxx`、`2026-1-8 xxx`。还支持 `2026-02-19_洞洞板`、`1231-项目`。日期后必须有项目名称，用空格、下划线或连字符分隔；单独的 `1111`、`20260219`、`2026-02-19` 和只有分隔符的名称都不匹配。月份为 1–12、日期为 1–31，不检查闰年和每月实际天数。分隔符可用 `-` 或 `.`。
 
-可用字段（`foldo inspect <文件>` 可以列出某个文件的全部取值）：
+可用字段（`shibafiler inspect <文件>` 可以列出某个文件的全部取值）：
 
 | 分组 | 字段 |
 |---|---|
@@ -193,5 +193,5 @@ npx tauri build --bundles dmg    # 本机打包（Windows 上用 --bundles nsis�
 开发时可以用环境变量让规则和日志指向测试目录，避免影响真实文件：
 
 ```bash
-FOLDO_RULES=/tmp/foldo-test/rules.yaml FOLDO_HOME=/tmp/foldo-test/data npm run tauri dev
+SHIBAFILER_RULES=/tmp/shibafiler-test/rules.yaml SHIBAFILER_HOME=/tmp/shibafiler-test/data npm run tauri dev
 ```

@@ -23,8 +23,8 @@ export const LANGS: { value: BuiltinLang; label: string }[] = [
   { value: "ja", label: "日本語" },
 ];
 
-export const LANG_KEY = "foldo.lang";
-export const CUSTOM_LOCALES_KEY = "foldo.customLocales";
+export const LANG_KEY = "shibafiler.lang";
+export const CUSTOM_LOCALES_KEY = "shibafiler.customLocales";
 
 type Dict = Record<string, string>;
 const LOADERS: Record<BuiltinLang, () => Promise<Dict>> = {
@@ -146,7 +146,7 @@ export async function buildExportLocalePack(): Promise<CustomLocalePack> {
 /** 导出当前语言的 JSON 文件，供用户翻译后重新导入。 */
 export async function exportCurrentLocale(): Promise<string> {
   const payload = await buildExportLocalePack();
-  const filename = `foldo-lang-${payload.code}.json`;
+  const filename = `shibafiler-lang-${payload.code}.json`;
   const blob = new Blob([JSON.stringify(payload, null, 2) + "\n"], {
     type: "application/json;charset=utf-8",
   });
@@ -196,7 +196,7 @@ export function parseLocalePack(text: string, fallbackName = "custom"): CustomLo
     const stem =
       fallbackName
         .replace(/\.json$/i, "")
-        .replace(/^foldo-lang-/i, "")
+        .replace(/^shibafiler-lang-/i, "")
         .trim() || "custom";
     const strings: Record<string, string> = {};
     for (const [k, v] of entries) strings[k] = v as string;

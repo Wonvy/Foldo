@@ -31,7 +31,7 @@ const SIDE_MAX = 320;
 const SIDE_DEFAULT = 212;
 /** 拖到这个宽度以下就收起为图标。 */
 const SIDE_COLLAPSE_AT = 120;
-const SIDE_KEY = "foldo.sidebar";
+const SIDE_KEY = "shibafiler.sidebar";
 type Side = { width: number; collapsed: boolean };
 
 function loadSide(): Side {
@@ -233,7 +233,7 @@ function Shell() {
           <span className="brand-mark">
             <FolderTree size={16} />
           </span>
-          <span className="label">Foldo</span>
+          <span className="label">ShibaFiler</span>
         </div>
         {nav.map((n) => (
           <button

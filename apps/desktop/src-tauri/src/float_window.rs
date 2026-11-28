@@ -10,7 +10,7 @@ pub const LABEL: &str = "float";
 pub const SIZE: f64 = 84.0;
 static ICON_SIZE_LOCK: Mutex<()> = Mutex::new(());
 pub fn icon_size() -> f64 {
-    std::fs::read(foldo_core::paths::default_data_dir().join("float-icon-size.json"))
+    std::fs::read(shibafiler_core::paths::default_data_dir().join("float-icon-size.json"))
         .ok()
         .and_then(|bytes| serde_json::from_slice::<f64>(&bytes).ok())
         .filter(|v| v.is_finite())
@@ -27,7 +27,7 @@ pub async fn float_icon_size(app: tauri::AppHandle, diameter: Option<f64>) -> Re
             return Err("Invalid icon size".into());
         }
         let value = value.round().clamp(40.0, 112.0);
-        let dir = foldo_core::paths::default_data_dir();
+        let dir = shibafiler_core::paths::default_data_dir();
         std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
         std::fs::write(dir.join("float-icon-size.json"), value.to_string())
             .map_err(|e| e.to_string())?;
@@ -47,7 +47,7 @@ struct PanelSize {
 }
 
 fn panel_size_file() -> std::path::PathBuf {
-    foldo_core::paths::default_data_dir().join("float-size.json")
+    shibafiler_core::paths::default_data_dir().join("float-size.json")
 }
 
 fn remember_size(window: &tauri::WebviewWindow) {
@@ -162,7 +162,7 @@ fn restore(saved: Option<Position>, screens: &[Screen], primary: Screen, size: f
 }
 
 fn position_file() -> std::path::PathBuf {
-    foldo_core::paths::default_data_dir().join("float-position.json")
+    shibafiler_core::paths::default_data_dir().join("float-position.json")
 }
 
 fn show_at(window: &tauri::WebviewWindow, reset_position: bool) -> tauri::Result<()> {

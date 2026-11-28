@@ -1,5 +1,5 @@
 [package]
-name = "foldo-cli"
+name = "shibafiler-cli"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,9 +9,9 @@ rust-version.workspace = true
 anyhow = "1.0.104"
 clap = { version = "4.6.7", features = ["derive", "env"] }
 dirs = "7.0.0"
-foldo-core = { version = "0.2.13", path = "../foldo-core" }
+shibafiler-core = { version = "0.2.13", path = "../shibafiler-core" }
 serde_json = "1.0.154"
 
 [[bin]]
-name = "foldo"
+name = "shibafiler"
 path = "src/main.rs"

@@ -1,6 +1,6 @@
 import type { DragDropEvent } from "@tauri-apps/api/webview";
 
-export const CATEGORY_DROP = "foldo-category-drop";
+export const CATEGORY_DROP = "shibafiler-category-drop";
 export type CategoryDrop = { type: DragDropEvent["type"]; category: string | null; paths: string[] };
 
 /** Route native drops before the main window's normal organize-files handler. */

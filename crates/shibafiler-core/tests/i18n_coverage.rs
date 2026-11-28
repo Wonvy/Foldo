@@ -1,10 +1,10 @@
 //! 多语言完整性：界面和后台里每一段要翻译的文字，在 English、繁體中文、日本語里都要有译文，
 //! 而且占位符（{0}、{name}…）一致。
 //!
-//! 设置环境变量 `FOLDO_I18N_DUMP=<目录>` 时，把需要翻译的原文列表写到该目录（ui-keys.json、rs-keys.json），方便补译文。
+//! 设置环境变量 `SHIBAFILER_I18N_DUMP=<目录>` 时，把需要翻译的原文列表写到该目录（ui-keys.json、rs-keys.json），方便补译文。
 
-use foldo_core::fields::FIELDS;
 use regex::Regex;
+use shibafiler_core::fields::FIELDS;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
@@ -72,10 +72,10 @@ fn ui_keys() -> BTreeSet<String> {
             add(o);
         }
     }
-    for c in foldo_core::categories::CATEGORIES {
+    for c in shibafiler_core::categories::CATEGORIES {
         add(c.name);
     }
-    for v in foldo_core::template::SPECIAL_VARS {
+    for v in shibafiler_core::template::SPECIAL_VARS {
         add(v.label);
         add(v.desc);
         add(v.group);
@@ -105,8 +105,8 @@ fn rs_keys() -> BTreeSet<String> {
     let lit = Regex::new(r#""((?:[^"\\]|\\.)*[\u{3400}-\u{9fff}](?:[^"\\]|\\.)*)""#).unwrap();
     let mut keys = BTreeSet::new();
     for dir in [
-        "crates/foldo-core/src",
-        "crates/foldo-cli/src",
+        "crates/shibafiler-core/src",
+        "crates/shibafiler-cli/src",
         "apps/desktop/src-tauri/src",
     ] {
         for (path, text) in sources(&repo().join(dir), &["rs"]) {
@@ -125,7 +125,7 @@ fn rs_keys() -> BTreeSet<String> {
         }
     }
     // 命令行帮助：i18n-help-start 和 i18n-help-end 之间的 /// 说明和 about = "…"
-    let cli = std::fs::read_to_string(repo().join("crates/foldo-cli/src/main.rs")).unwrap();
+    let cli = std::fs::read_to_string(repo().join("crates/shibafiler-cli/src/main.rs")).unwrap();
     if let (Some(a), Some(b)) = (cli.find("i18n-help-start"), cli.find("i18n-help-end")) {
         let about = Regex::new(r#"about = "((?:[^"\\]|\\.)*)""#).unwrap();
         for line in cli[a..b].lines() {
@@ -138,7 +138,7 @@ fn rs_keys() -> BTreeSet<String> {
             }
         }
     }
-    use foldo_core::SkipKind::*;
+    use shibafiler_core::SkipKind::*;
     for k in [
         Protected, Credential, Shortcut, System, Hidden, Partial, Buffer, InUse, Folder, NoMatch,
         InPlace, Conflict, Invalid,
@@ -179,7 +179,7 @@ fn check(dir: &str, keys: &BTreeSet<String>) -> Vec<String> {
 fn every_text_is_translated() {
     let ui = ui_keys();
     let rs = rs_keys();
-    if let Ok(dir) = std::env::var("FOLDO_I18N_DUMP") {
+    if let Ok(dir) = std::env::var("SHIBAFILER_I18N_DUMP") {
         let dir = PathBuf::from(dir);
         std::fs::write(
             dir.join("ui-keys.json"),

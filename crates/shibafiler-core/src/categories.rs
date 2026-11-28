@@ -1,5 +1,5 @@
 //! 文件类型分类表：只作为规则条件（`category: 图片`）和界面图标使用，
-//! Foldo 不会按分类自动整理文件。
+//! ShibaFiler 不会按分类自动整理文件。
 
 use serde::Serialize;
 

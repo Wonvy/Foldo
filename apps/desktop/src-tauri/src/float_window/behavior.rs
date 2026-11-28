@@ -63,7 +63,7 @@ fn read_preferences(dir: &Path) -> Preferences {
 impl Default for State {
     fn default() -> Self {
         Self(Mutex::new(read_preferences(
-            &foldo_core::paths::default_data_dir(),
+            &shibafiler_core::paths::default_data_dir(),
         )))
     }
 }
@@ -83,7 +83,7 @@ fn update(
     let mut saved = state.0.lock().map_err(|e| e.to_string())?;
     let mut next = *saved;
     change(&mut next);
-    let dir = foldo_core::paths::default_data_dir();
+    let dir = shibafiler_core::paths::default_data_dir();
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let bytes = serde_json::to_vec(&next).map_err(|e| e.to_string())?;
     let temporary = dir.join("float-preferences.json.tmp");
@@ -137,7 +137,7 @@ pub fn open(app: &tauri::AppHandle, reset_position: bool) -> Result<(), String> 
             super::LABEL,
             tauri::WebviewUrl::App("index.html#float".into()),
         )
-        .title("Foldo")
+        .title("ShibaFiler")
         .inner_size(super::SIZE, super::SIZE)
         .resizable(false)
         .decorations(false)

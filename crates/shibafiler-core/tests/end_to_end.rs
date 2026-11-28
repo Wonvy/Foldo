@@ -2,8 +2,8 @@
 //! 注意：这里不执行任何 trash 操作，避免把测试文件真的放进系统回收站。
 
 use filetime::FileTime;
-use foldo_core::journal::status;
-use foldo_core::{Journal, OpKind, RuleSet, build_plan, execute, undo_batch};
+use shibafiler_core::journal::status;
+use shibafiler_core::{Journal, OpKind, RuleSet, build_plan, execute, undo_batch};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
@@ -127,12 +127,12 @@ fn only_latest_batch_can_be_undone_even_after_it_is_undone() {
     ));
     let journal = Journal::open_in_memory().unwrap();
     let first = execute(&build_plan(&rs, None).unwrap(), &journal, "gui").unwrap();
-    assert!(foldo_core::preview_undo(&journal, first.batch_id).is_ok());
+    assert!(shibafiler_core::preview_undo(&journal, first.batch_id).is_ok());
     let b = touch(&e.inbox, "b.txt", "second");
     let second = execute(&build_plan(&rs, None).unwrap(), &journal, "watch").unwrap();
     assert_eq!(journal.last_undoable().unwrap(), Some(second.batch_id));
     // 即使用户在新一轮整理前已打开撤销预览，执行时仍必须拒绝旧批次。
-    assert!(foldo_core::preview_undo(&journal, first.batch_id).is_err());
+    assert!(shibafiler_core::preview_undo(&journal, first.batch_id).is_err());
     assert!(undo_batch(&journal, first.batch_id).is_err());
     assert!(!a.exists() && !b.exists());
     assert_eq!(fs::read_to_string(e.out.join("a.txt")).unwrap(), "first");
@@ -163,23 +163,23 @@ fn three_level_undo_is_ordered_bounded_and_keeps_history() {
                 .batch_id,
         );
     }
-    assert!(foldo_core::undo_batch_with_depth(&journal, ids[2], 3).is_err());
+    assert!(shibafiler_core::undo_batch_with_depth(&journal, ids[2], 3).is_err());
     // 原位置有新文件时，只能继续处理最新一批，不能跳过部分撤销的批次。
     let occupied = touch(&e.inbox, "3.txt", "new-file");
     assert_eq!(
-        foldo_core::undo_batch_with_depth(&journal, ids[3], 3)
+        shibafiler_core::undo_batch_with_depth(&journal, ids[3], 3)
             .unwrap()
             .failed
             .len(),
         1
     );
-    assert!(foldo_core::undo_batch_with_depth(&journal, ids[2], 3).is_err());
+    assert!(shibafiler_core::undo_batch_with_depth(&journal, ids[2], 3).is_err());
     fs::remove_file(occupied).unwrap();
     for i in (1..4).rev() {
         assert_eq!(journal.next_undoable(3).unwrap(), Some(ids[i]));
-        assert!(foldo_core::preview_undo_with_depth(&journal, ids[i], 3).is_ok());
+        assert!(shibafiler_core::preview_undo_with_depth(&journal, ids[i], 3).is_ok());
         assert_eq!(
-            foldo_core::undo_batch_with_depth(&journal, ids[i], 3)
+            shibafiler_core::undo_batch_with_depth(&journal, ids[i], 3)
                 .unwrap()
                 .restored,
             1
@@ -190,7 +190,7 @@ fn three_level_undo_is_ordered_bounded_and_keeps_history() {
         );
     }
     assert_eq!(journal.next_undoable(3).unwrap(), None);
-    assert!(foldo_core::undo_batch_with_depth(&journal, ids[0], 3).is_err());
+    assert!(shibafiler_core::undo_batch_with_depth(&journal, ids[0], 3).is_err());
     assert_eq!(fs::read_to_string(e.out.join("0.txt")).unwrap(), "file-0");
     assert_eq!(journal.batches(100).unwrap().len(), 4);
     assert_eq!(journal.stats("2000-01-01 00:00:00").unwrap().manual_runs, 4);
@@ -198,14 +198,14 @@ fn three_level_undo_is_ordered_bounded_and_keeps_history() {
 
 #[test]
 fn undo_depth_defaults_to_one_and_validates_range() {
-    let original = foldo_core::parse_rule_file("version: 1\nrules: []").unwrap();
+    let original = shibafiler_core::parse_rule_file("version: 1\nrules: []").unwrap();
     assert_eq!(original.settings.undo_depth, 1);
     for depth in 1..=3 {
         let mut file = original.clone();
         file.settings.undo_depth = depth;
         let saved = file.to_yaml().unwrap();
         assert_eq!(
-            foldo_core::parse_rule_file(&saved)
+            shibafiler_core::parse_rule_file(&saved)
                 .unwrap()
                 .settings
                 .undo_depth,
@@ -669,11 +669,11 @@ rules:
     assert_eq!(fs::read_link(&link).unwrap(), doc);
 
     // 第一轮仍是最新记录时，可以预览压缩包和快捷方式的撤销。
-    let preview = foldo_core::preview_undo(&journal, report.batch_id).unwrap();
+    let preview = shibafiler_core::preview_undo(&journal, report.batch_id).unwrap();
     assert!(
         preview
             .iter()
-            .all(|c| c.outcome == foldo_core::UndoOutcome::Restore)
+            .all(|c| c.outcome == shibafiler_core::UndoOutcome::Restore)
     );
 
     // 第二轮：解压刚生成的 zip 到同名文件夹
@@ -685,12 +685,12 @@ rules:
     );
 
     // 新一轮整理后不能越过它撤销第一轮；这里只预览，不往系统回收站放测试文件。
-    assert!(foldo_core::preview_undo(&journal, report.batch_id).is_err());
-    let preview = foldo_core::preview_undo(&journal, second.batch_id).unwrap();
+    assert!(shibafiler_core::preview_undo(&journal, report.batch_id).is_err());
+    let preview = shibafiler_core::preview_undo(&journal, second.batch_id).unwrap();
     assert!(
         preview
             .iter()
-            .all(|c| c.outcome == foldo_core::UndoOutcome::Restore)
+            .all(|c| c.outcome == shibafiler_core::UndoOutcome::Restore)
     );
 }
 

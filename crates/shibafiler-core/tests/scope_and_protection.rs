@@ -1,8 +1,8 @@
 //! 整理范围、只按用户规则整理、保护与排除、拖入文件、修改目标、撤销预览、配置写回。
 
 use filetime::FileTime;
-use foldo_core::config::RuleFile;
-use foldo_core::{
+use shibafiler_core::config::RuleFile;
+use shibafiler_core::{
     Journal, OpKind, RuleSet, SkipKind, UndoOutcome, build_plan, build_plan_at,
     build_plan_for_paths, execute, parse_rule_file, preview_undo,
 };
@@ -44,14 +44,14 @@ fn catch_all(inbox: &Path, extra: &str) -> RuleSet {
     ))
 }
 
-fn skip_kind(plan: &foldo_core::Plan, name: &str) -> Option<SkipKind> {
+fn skip_kind(plan: &shibafiler_core::Plan, name: &str) -> Option<SkipKind> {
     plan.skipped
         .iter()
         .find(|s| s.path.file_name().unwrap() == name)
         .map(|s| s.kind)
 }
 
-fn dst_of(plan: &foldo_core::Plan, name: &str) -> Option<PathBuf> {
+fn dst_of(plan: &shibafiler_core::Plan, name: &str) -> Option<PathBuf> {
     plan.ops
         .iter()
         .find(|o| o.origin.file_name().unwrap() == name)
@@ -353,7 +353,7 @@ fn auto_mode_holds_back_irreversible_actions() {
         q(&inbox)
     );
     let rs = rules(&yaml);
-    assert_eq!(rs.auto, foldo_core::config::AutoMode::Run);
+    assert_eq!(rs.auto, shibafiler_core::config::AutoMode::Run);
     let plan = build_plan(&rs, None).unwrap();
     let (safe, held) = plan.without_irreversible();
     assert_eq!(held, 1);
@@ -417,7 +417,7 @@ rules:
         inbox = q(&inbox),
         desk = q(&desk),
     );
-    let file = foldo_core::parse_rule_file(&text).unwrap();
+    let file = shibafiler_core::parse_rule_file(&text).unwrap();
     assert_eq!(file.version, 2);
     assert_eq!(file.folders.len(), 2);
     assert_eq!(
@@ -430,7 +430,7 @@ rules:
     );
     assert!(file.folders[1].recursive);
     // 写回后是新写法，再读一遍结果不变
-    let again = foldo_core::parse_rule_file(&file.to_yaml().unwrap()).unwrap();
+    let again = shibafiler_core::parse_rule_file(&file.to_yaml().unwrap()).unwrap();
     assert_eq!(again.folders[1].rules, file.folders[1].rules);
     assert!(!file.to_yaml().unwrap().contains("locations"));
 }
@@ -455,8 +455,8 @@ fn scan_reports_progress_and_can_be_cancelled() {
         "version: 2\nfolders:\n  - path: {}\n    rules: [文档]\nrules:\n  - name: 文档\n    when: {{ ext: pdf }}\n    actions: [{{ move: '文档/' }}]\n",
         q(&inbox)
     ));
-    let ctrl = foldo_core::ScanControl::default();
-    let plan = foldo_core::build_plan_with(&rs, None, chrono::Local::now(), &ctrl).unwrap();
+    let ctrl = shibafiler_core::ScanControl::default();
+    let plan = shibafiler_core::build_plan_with(&rs, None, chrono::Local::now(), &ctrl).unwrap();
     assert_eq!(plan.ops.len(), 5);
     let (found, checked) = ctrl.progress();
     assert!(found >= 5 && checked == 5, "{found} {checked}");
@@ -464,7 +464,7 @@ fn scan_reports_progress_and_can_be_cancelled() {
     // 取消后返回“已取消”
     ctrl.reset();
     ctrl.cancel();
-    assert!(foldo_core::build_plan_with(&rs, None, chrono::Local::now(), &ctrl).is_err());
+    assert!(shibafiler_core::build_plan_with(&rs, None, chrono::Local::now(), &ctrl).is_err());
 }
 
 #[test]
@@ -485,7 +485,7 @@ rules:
   - name: 文档
     actions: [keep]
 ";
-    let mut file = foldo_core::parse_rule_file(yaml).unwrap();
+    let mut file = shibafiler_core::parse_rule_file(yaml).unwrap();
     file.switch_profile("个人").unwrap();
     assert_eq!(file.profile.as_deref(), Some("个人"));
     assert_eq!(file.folders[0].path, "/tmp/home");
@@ -500,7 +500,7 @@ rules:
     // 切回去，写成 YAML 再读一遍不变
     file.switch_profile("工作").unwrap();
     assert_eq!(file.folders[0].path, "/tmp/work");
-    let again = foldo_core::parse_rule_file(&file.to_yaml().unwrap()).unwrap();
+    let again = shibafiler_core::parse_rule_file(&file.to_yaml().unwrap()).unwrap();
     assert_eq!(again.profiles.len(), 2);
     assert!(file.switch_profile("不存在").is_err());
 }

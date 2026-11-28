@@ -20,9 +20,9 @@ def version():
 
 def updater_assets(tag):
     return {
-        "windows-x86_64": f"foldo-desktop-{tag}-windows-x64-setup.exe",
-        "darwin-aarch64": f"foldo-desktop-{tag}-macos-arm64.app.tar.gz",
-        "linux-x86_64": f"foldo-desktop-{tag}-linux-x64.AppImage",
+        "windows-x86_64": f"shibafiler-desktop-{tag}-windows-x64-setup.exe",
+        "darwin-aarch64": f"shibafiler-desktop-{tag}-macos-arm64.app.tar.gz",
+        "linux-x86_64": f"shibafiler-desktop-{tag}-linux-x64.AppImage",
     }
 
 
@@ -30,9 +30,9 @@ def manifest(directory, tag, repo):
     assert tag == "v" + version(), "Tag must match the application version"
     assets = updater_assets(tag)
     required = list(assets.values()) + [
-        f"foldo-desktop-{tag}-macos-arm64.dmg", f"foldo-desktop-{tag}-linux-x64.deb",
-        f"foldo-{tag}-windows-x64.zip", f"foldo-{tag}-macos-arm64.tar.gz",
-        f"foldo-{tag}-macos-x64.tar.gz", f"foldo-{tag}-linux-x64.tar.gz",
+        f"shibafiler-desktop-{tag}-macos-arm64.dmg", f"shibafiler-desktop-{tag}-linux-x64.deb",
+        f"shibafiler-{tag}-windows-x64.zip", f"shibafiler-{tag}-macos-arm64.tar.gz",
+        f"shibafiler-{tag}-macos-x64.tar.gz", f"shibafiler-{tag}-linux-x64.tar.gz",
     ]
     platforms = {}
     for platform, asset in assets.items():
@@ -99,7 +99,7 @@ if __name__ == "__main__":
     parser.add_argument("command", choices=["version", "manifest", "link-assets"])
     parser.add_argument("--directory", type=pathlib.Path, default=ROOT / "dist")
     parser.add_argument("--tag")
-    parser.add_argument("--repo", default="Wonvy/Foldo")
+    parser.add_argument("--repo", default="Wonvy/ShibaFiler")
     parser.add_argument("--release-assets", type=pathlib.Path)
     parser.add_argument("--draft", action="store_true")
     args = parser.parse_args()

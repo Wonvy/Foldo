@@ -3,7 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { t } from "./i18n";
 import { withSaveStatus } from "./saveStatus";
 
-// ---------- 配置（与 foldo-core 的 config.rs 对应） ----------
+// ---------- 配置（与 shibafiler-core 的 config.rs 对应） ----------
 
 export type OneOrMany<T> = T | T[];
 

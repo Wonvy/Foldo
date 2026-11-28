@@ -2,11 +2,11 @@
 //! 测试用的图片在这里现场生成（最小的 PNG 头、带 EXIF 的最小 JPEG）。
 
 use chrono::{Datelike, Local, TimeZone};
-use foldo_core::condition::{Condition, MatchCtx};
-use foldo_core::config::ConditionDef;
-use foldo_core::fields::{self, Value};
-use foldo_core::meta::FileCtx;
-use foldo_core::{RuleSet, build_plan};
+use shibafiler_core::condition::{Condition, MatchCtx};
+use shibafiler_core::config::ConditionDef;
+use shibafiler_core::fields::{self, Value};
+use shibafiler_core::meta::FileCtx;
+use shibafiler_core::{RuleSet, build_plan};
 use std::fs;
 use std::path::{Path, PathBuf};
 use tempfile::TempDir;
@@ -232,8 +232,8 @@ rules:
     assert_eq!(dst("竖图.png"), Some(inbox.join("竖图_1080x1920.png")));
 
     // when 可以写回 YAML 再读出来
-    let file = foldo_core::parse_rule_file(&yaml).unwrap();
-    let again = foldo_core::parse_rule_file(&file.to_yaml().unwrap()).unwrap();
+    let file = shibafiler_core::parse_rule_file(&yaml).unwrap();
+    let again = shibafiler_core::parse_rule_file(&file.to_yaml().unwrap()).unwrap();
     assert_eq!(again.to_yaml().unwrap(), file.to_yaml().unwrap());
 }
 
@@ -344,7 +344,7 @@ fn pdf_pages_and_info() {
     let f = FileCtx::from_path(write(
         tmp.path(),
         "报告.pdf",
-        &pdf("Quarterly Report", "Foldo Team"),
+        &pdf("Quarterly Report", "ShibaFiler Team"),
     ))
     .unwrap();
     assert_eq!(value(&f, "pdf.pages"), Some(Value::Number(2.0)));
@@ -354,7 +354,7 @@ fn pdf_pages_and_info() {
     );
     assert_eq!(
         value(&f, "pdf.author"),
-        Some(Value::Text("Foldo Team".into()))
+        Some(Value::Text("ShibaFiler Team".into()))
     );
     assert!(test(&f, "pdf.pages: { '>=': 2 }"));
 }
@@ -381,14 +381,21 @@ fn office_document_properties() {
 #[test]
 fn audio_duration_and_tags() {
     let tmp = TempDir::new().unwrap();
-    let f =
-        FileCtx::from_path(write(tmp.path(), "录音.wav", &wav("Weekly Sync", "Foldo"))).unwrap();
+    let f = FileCtx::from_path(write(
+        tmp.path(),
+        "录音.wav",
+        &wav("Weekly Sync", "ShibaFiler"),
+    ))
+    .unwrap();
     assert_eq!(value(&f, "audio.duration"), Some(Value::Number(1.0)));
     assert_eq!(
         value(&f, "audio.title"),
         Some(Value::Text("Weekly Sync".into()))
     );
-    assert_eq!(value(&f, "audio.artist"), Some(Value::Text("Foldo".into())));
+    assert_eq!(
+        value(&f, "audio.artist"),
+        Some(Value::Text("ShibaFiler".into()))
+    );
     assert!(test(&f, "audio.duration: { lt: 1m }"));
 }
 
@@ -455,7 +462,7 @@ fn files_without_source_have_no_source_fields() {
 
 #[test]
 fn duplicate_files_keep_the_oldest_copy() {
-    use foldo_core::{RuleSet, build_plan};
+    use shibafiler_core::{RuleSet, build_plan};
     let tmp = tempfile::TempDir::new().unwrap();
     let dir = tmp.path().canonicalize().unwrap();
     let write = |name: &str, body: &str, mtime: i64| {
@@ -495,7 +502,7 @@ fn duplicate_files_keep_the_oldest_copy() {
 
 #[test]
 fn duplicate_checks_reuse_cached_content_between_scans() {
-    use foldo_core::{RuleSet, build_plan};
+    use shibafiler_core::{RuleSet, build_plan};
     let tmp = tempfile::TempDir::new().unwrap();
     let dir = tmp.path().canonicalize().unwrap();
     for (i, name) in ["甲.bin", "乙.bin", "丙.bin"].iter().enumerate() {
@@ -514,16 +521,16 @@ fn duplicate_checks_reuse_cached_content_between_scans() {
     .unwrap();
     let first = build_plan(&rs, None).unwrap();
     assert_eq!(first.ops.len(), 2);
-    let reads = foldo_core::meta::content_reads();
+    let reads = shibafiler_core::meta::content_reads();
     // 文件没变：再扫描时不再读内容（其他测试可能同时在跑，所以只比较这次扫描前后）
     let second = build_plan(&rs, None).unwrap();
     assert_eq!(second.ops.len(), 2);
-    assert_eq!(foldo_core::meta::content_reads(), reads);
+    assert_eq!(shibafiler_core::meta::content_reads(), reads);
 }
 
 #[test]
 fn duplicates_are_found_across_folders() {
-    use foldo_core::{RuleSet, build_plan};
+    use shibafiler_core::{RuleSet, build_plan};
     let tmp = tempfile::TempDir::new().unwrap();
     let root = tmp.path().canonicalize().unwrap();
     let (desk, dl) = (root.join("desk"), root.join("dl"));

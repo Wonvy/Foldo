@@ -1,5 +1,5 @@
-use foldo_core::meta::FileCtx;
-use foldo_core::{RuleSet, build_plan, build_plan_for_paths, parse_rule_file};
+use shibafiler_core::meta::FileCtx;
+use shibafiler_core::{RuleSet, build_plan, build_plan_for_paths, parse_rule_file};
 
 #[test]
 fn appinstaller_is_recognized_after_saving_the_custom_extension() {

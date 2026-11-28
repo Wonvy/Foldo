@@ -90,14 +90,19 @@ export async function pickFolder(title: string): Promise<string | null> {
 /** 选择规则文件（YAML）。 */
 export async function pickRulesFile(title: string): Promise<string | null> {
   const { open } = await import("@tauri-apps/plugin-dialog");
-  const r = await open({ directory: false, multiple: false, title, filters: [{ name: t("Foldo 规则"), extensions: ["yaml", "yml"] }] });
+  const r = await open({
+    directory: false,
+    multiple: false,
+    title,
+    filters: [{ name: t("ShibaFiler 规则"), extensions: ["yaml", "yml"] }],
+  });
   return typeof r === "string" ? r : null;
 }
 
 /** 选择保存位置。取消时返回 null。 */
 export async function pickSavePath(title: string, defaultPath: string): Promise<string | null> {
   const { save } = await import("@tauri-apps/plugin-dialog");
-  const r = await save({ title, defaultPath, filters: [{ name: t("Foldo 规则"), extensions: ["yaml"] }] });
+  const r = await save({ title, defaultPath, filters: [{ name: t("ShibaFiler 规则"), extensions: ["yaml"] }] });
   return r ?? null;
 }
 

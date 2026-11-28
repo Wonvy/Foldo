@@ -101,13 +101,13 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: ${{ matrix.target }}
-      - run: cargo build --release --locked -p foldo-cli --target ${{ matrix.target }}
+      - run: cargo build --release --locked -p shibafiler-cli --target ${{ matrix.target }}
       - name: Package CLI
         shell: bash
         run: |
-          pkg="foldo-${{ needs.version.outputs.tag }}-${{ matrix.name }}"
-          bin=foldo
-          if [[ "$RUNNER_OS" == Windows ]]; then bin=foldo.exe; fi
+          pkg="shibafiler-${{ needs.version.outputs.tag }}-${{ matrix.name }}"
+          bin=shibafiler
+          if [[ "$RUNNER_OS" == Windows ]]; then bin=shibafiler.exe; fi
           mkdir -p "dist/$pkg"
           cp "target/${{ matrix.target }}/release/$bin" README.md README.zh-CN.md "dist/$pkg/"
           cp examples/rules.yaml "dist/$pkg/rules.example.yaml"
@@ -156,7 +156,7 @@ jobs:
       - run: npm ci
         working-directory: apps/desktop
       - name: Desktop command tests
-        run: cargo test --locked -p foldo-desktop
+        run: cargo test --locked -p shibafiler-desktop
       - name: Download verified AppImage tools
         if: runner.os == 'Linux'
         env:
@@ -194,7 +194,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           # Same NSIS 3.13 and helper 0.5.3 required by Tauri CLI 2.12.4.
-          $downloadDir = Join-Path $env:RUNNER_TEMP 'foldo-nsis'
+          $downloadDir = Join-Path $env:RUNNER_TEMP 'shibafiler-nsis'
           New-Item -ItemType Directory -Force -Path $downloadDir | Out-Null
           $assets = @(
             @{ Name = 'nsis.zip'; Url = 'https://api.github.com/repos/tauri-apps/binary-releases/releases/assets/623832696'; Hash = 'ba63dffc4410ee89193e1cb5a41989991bd77c61068da17e3156d136b7b0b3d8' },
@@ -229,12 +229,12 @@ jobs:
           # 只重试网络故障，编译、签名和配置错误仍立即失败。
           for attempt in 1 2 3; do
             if npx tauri build --verbose --bundles '${{ matrix.bundles }}' --config '{"bundle":{"createUpdaterArtifacts":true}}' \
-              2>&1 | tee "$RUNNER_TEMP/foldo-installer-build.log"; then
+              2>&1 | tee "$RUNNER_TEMP/shibafiler-installer-build.log"; then
               break
             fi
             if [[ "$attempt" == 3 ]] || ! grep -Eiq \
               'http status: (408|429|5[0-9]{2})|[Cc]onnection (reset|timed out)|[Oo]peration timed out|[Ee]rror trying to connect' \
-              "$RUNNER_TEMP/foldo-installer-build.log"; then
+              "$RUNNER_TEMP/shibafiler-installer-build.log"; then
               exit 1
             fi
             echo "::warning::Installer tool download failed; retrying build ($attempt/3)"
@@ -243,7 +243,7 @@ jobs:
       - name: Collect installer and updater assets
         run: |
           mkdir -p dist
-          base="dist/foldo-desktop-${{ needs.version.outputs.tag }}-${{ matrix.name }}"
+          base="dist/shibafiler-desktop-${{ needs.version.outputs.tag }}-${{ matrix.name }}"
           src=$(find target/release/bundle -path '*/${{ matrix.output }}' -type f | head -n 1)
           upd=$(find target/release/bundle -path '*/${{ matrix.update }}' -type f | head -n 1)
           test -n "$src" && test -n "$upd" && test -s "$upd.sig"
@@ -287,7 +287,7 @@ jobs:
               exit 0
             fi
           else
-            gh release create "$TAG" --target "$GITHUB_SHA" --title "Foldo $TAG" --generate-notes --draft
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "ShibaFiler $TAG" --generate-notes --draft
           fi
           # A retry may reuse a draft from an older commit of the same version.
           gh release edit "$TAG" --target "$GITHUB_SHA"

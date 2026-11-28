@@ -582,7 +582,10 @@ function AutostartRow() {
         <div className="text-2">{t("开机时启动")}</div>
         <div className="muted" style={{ fontSize: 12.5 }}>
           {error ??
-            t("只在{0}显示；关掉窗口后 Foldo 也会留在{1}里继续自动整理", [mac ? t("菜单栏") : t("托盘"), mac ? t("菜单栏") : t("托盘")])}
+            t("只在{0}显示；关掉窗口后 ShibaFiler 也会留在{1}里继续自动整理", [
+              mac ? t("菜单栏") : t("托盘"),
+              mac ? t("菜单栏") : t("托盘"),
+            ])}
         </div>
       </div>
       <Switch

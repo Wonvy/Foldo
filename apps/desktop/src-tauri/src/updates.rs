@@ -3,7 +3,7 @@ use serde::Deserialize;
 use std::time::Duration;
 use tauri_plugin_updater::{Update, UpdaterExt};
 
-const REPO: &str = "Wonvy/Foldo";
+const REPO: &str = "Wonvy/ShibaFiler";
 const CHECK_TIMEOUT: Duration = Duration::from_secs(30);
 
 #[derive(Deserialize)]
@@ -49,7 +49,7 @@ fn asset_url(release: &Release, asset: &Asset) -> Result<reqwest::Url, String> {
 async fn release(version: Option<&str>) -> Result<Release, String> {
     let suffix = version.map_or_else(|| "latest".into(), |v| format!("tags/v{v}"));
     reqwest::Client::builder()
-        .user_agent(concat!("Foldo/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("ShibaFiler/", env!("CARGO_PKG_VERSION")))
         .timeout(CHECK_TIMEOUT)
         .build()
         .map_err(|e| e.to_string())?
@@ -173,7 +173,7 @@ fn browser_fallback(
         _ => return None,
     };
     format!(
-        "https://github.com/{REPO}/releases/download/v{version}/foldo-desktop-v{version}-{suffix}"
+        "https://github.com/{REPO}/releases/download/v{version}/shibafiler-desktop-v{version}-{suffix}"
     )
     .parse()
     .ok()
@@ -233,11 +233,11 @@ mod tests {
         let mut release: Release = serde_json::from_value(serde_json::json!({
             "tag_name": "v0.2.1", "draft": false, "prerelease": false,
             "assets": [{"id": 123, "name": "latest.json", "size": 100, "state": "uploaded",
-                "browser_download_url": "https://github.com/Wonvy/Foldo/releases/download/v0.2.1/latest.json"}]
+                "browser_download_url": "https://github.com/Wonvy/ShibaFiler/releases/download/v0.2.1/latest.json"}]
         })).unwrap();
         assert_eq!(
             asset_url(&release, &release.assets[0]).unwrap().as_str(),
-            "https://api.github.com/repos/Wonvy/Foldo/releases/assets/123"
+            "https://api.github.com/repos/Wonvy/ShibaFiler/releases/assets/123"
         );
         release.draft = true;
         assert!(asset_url(&release, &release.assets[0]).is_err());
@@ -251,10 +251,10 @@ mod tests {
 
     #[test]
     fn only_network_failures_on_supported_routes_are_retried() {
-        let direct = "https://github.com/Wonvy/Foldo/releases/download/v1/package.exe"
+        let direct = "https://github.com/Wonvy/ShibaFiler/releases/download/v1/package.exe"
             .parse()
             .unwrap();
-        let api = "https://api.github.com/repos/Wonvy/Foldo/releases/assets/123"
+        let api = "https://api.github.com/repos/Wonvy/ShibaFiler/releases/assets/123"
             .parse()
             .unwrap();
         let network = tauri_plugin_updater::Error::Network("504 Gateway Timeout".into());
@@ -271,7 +271,7 @@ mod tests {
 
     #[test]
     fn rate_limited_api_uses_same_version_and_platform_without_an_api_lookup() {
-        let url: reqwest::Url = "https://api.github.com/repos/Wonvy/Foldo/releases/assets/123"
+        let url: reqwest::Url = "https://api.github.com/repos/Wonvy/ShibaFiler/releases/assets/123"
             .parse()
             .unwrap();
         for (platform, suffix) in [
@@ -283,7 +283,7 @@ mod tests {
             assert_eq!(
                 browser_fallback("0.2.5", &url, &metadata).unwrap().as_str(),
                 format!(
-                    "https://github.com/Wonvy/Foldo/releases/download/v0.2.5/foldo-desktop-v0.2.5-{suffix}"
+                    "https://github.com/Wonvy/ShibaFiler/releases/download/v0.2.5/shibafiler-desktop-v0.2.5-{suffix}"
                 )
             );
             assert!(browser_fallback("../other", &url, &metadata).is_none());

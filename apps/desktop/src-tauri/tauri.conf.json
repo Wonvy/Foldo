@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Foldo",
+  "productName": "ShibaFiler",
   "version": "0.2.13",
-  "identifier": "com.wonvy.foldo",
+  "identifier": "com.wonvy.shibafiler",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Foldo",
+        "title": "ShibaFiler",
         "width": 1120,
         "height": 740,
         "minWidth": 880,
@@ -29,7 +29,7 @@
     "active": true,
     "targets": "all",
     "shortDescription": "按规则整理文件夹",
-    "longDescription": "Foldo 用规则自动整理文件夹：先预览、再执行，执行过的操作可以撤销。",
+    "longDescription": "ShibaFiler 用规则自动整理文件夹：先预览、再执行，执行过的操作可以撤销。",
     "category": "Utility",
     "icon": [
       "icons/32x32.png",
@@ -52,7 +52,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEFGMzYyNTU2MkEzNzY0NDYKUldSR1pEY3FWaVUycjh6eXpubGljZWlpQytrdnlWQXZOaVFQcWM0NENtSTAwYStLY3lGUXppaE4K",
       "endpoints": [
-        "https://github.com/Wonvy/Foldo/releases/latest/download/latest.json"
+        "https://github.com/Wonvy/ShibaFiler/releases/latest/download/latest.json"
       ],
       "windows": {
         "installMode": "passive"

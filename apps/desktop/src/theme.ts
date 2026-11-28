@@ -24,9 +24,9 @@ export const ACCENT_COLOR_PRESETS: AccentColorPreset[] = [
   { id: "slate", label: "墨灰", hex: "#52525b" },
 ];
 
-export const THEME_KEY = "foldo.theme";
-export const ACCENT_KEY = "foldo.accent";
-export const GRAIN_KEY = "foldo.grain";
+export const THEME_KEY = "shibafiler.theme";
+export const ACCENT_KEY = "shibafiler.accent";
+export const GRAIN_KEY = "shibafiler.grain";
 
 export function normalizeHex(input: string): string | null {
   const trimmed = input.trim();

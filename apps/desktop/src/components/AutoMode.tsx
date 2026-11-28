@@ -153,7 +153,7 @@ function ConfirmAuto({ onCancel, onConfirm }: { onCancel: () => void; onConfirm:
       }
     >
       <p className="text-2" style={{ marginBottom: 12 }}>
-        {t("Foldo 会在后台监听下面的文件夹，有新文件时直接按规则整理。整理过的都可以在“历史”里撤销；移到回收站的文件仍会先问你。")}
+        {t("ShibaFiler 会在后台监听下面的文件夹，有新文件时直接按规则整理。整理过的都可以在“历史”里撤销；移到回收站的文件仍会先问你。")}
       </p>
 
       <div className="confirm-section">

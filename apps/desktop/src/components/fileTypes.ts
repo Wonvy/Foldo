@@ -1,6 +1,6 @@
 import { defaultStyles, type FileIconProps, type IconType } from "react-file-icon";
 
-// The library's presets take priority. These families cover Foldo's other built-in types.
+// The library's presets take priority. These families cover ShibaFiler's other built-in types.
 const families: { category: string; type: IconType; color: string; extensions: string }[] = [
   {
     category: "图片",

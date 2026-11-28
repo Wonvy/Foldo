@@ -1,30 +1,30 @@
 <div align="center">
-  <img src="apps/desktop/app-icon.svg" width="76" alt="Foldo icon" />
-  <h1>Foldo</h1>
+  <img src="apps/desktop/app-icon.svg" width="76" alt="ShibaFiler icon" />
+  <h1>ShibaFiler</h1>
   <p><strong>Your files. Your rules. A tidier folder.</strong></p>
   <p>A local-first folder organizer for Windows, macOS and Linux.<br />Preview every change, organize with rules, and undo when you need to.</p>
   <p><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
-  <p><a href="https://github.com/Wonvy/Foldo/releases/latest">Download</a> · <a href="#a-quick-tour">Screenshots</a> · <a href="#get-started">Get started</a> · <a href="https://github.com/Wonvy/Foldo/issues">Report an issue</a></p>
-  <p><a href="https://github.com/Wonvy/Foldo/actions/workflows/build.yml"><img src="https://github.com/Wonvy/Foldo/actions/workflows/build.yml/badge.svg" alt="Build status" /></a> <a href="https://github.com/Wonvy/Foldo/releases"><img src="https://img.shields.io/github/v/release/Wonvy/Foldo" alt="Latest release" /></a> <img src="https://img.shields.io/badge/Tauri_2-React-3d63f5" alt="Tauri 2 and React" /></p>
+  <p><a href="https://github.com/Wonvy/ShibaFiler/releases/latest">Download</a> · <a href="#a-quick-tour">Screenshots</a> · <a href="#get-started">Get started</a> · <a href="https://github.com/Wonvy/ShibaFiler/issues">Report an issue</a></p>
+  <p><a href="https://github.com/Wonvy/ShibaFiler/actions/workflows/build.yml"><img src="https://github.com/Wonvy/ShibaFiler/actions/workflows/build.yml/badge.svg" alt="Build status" /></a> <a href="https://github.com/Wonvy/ShibaFiler/releases"><img src="https://img.shields.io/github/v/release/Wonvy/ShibaFiler" alt="Latest release" /></a> <img src="https://img.shields.io/badge/Tauri_2-React-3d63f5" alt="Tauri 2 and React" /></p>
 </div>
 
-![Foldo organization preview](docs/images/tidy.png)
+![ShibaFiler organization preview](docs/images/tidy.png)
 
 ## Download
 
-Installers are attached to **[GitHub Releases](https://github.com/Wonvy/Foldo/releases/latest)** under **Assets**. Choose a desktop installer, not the automatically generated source-code archives.
+Installers are attached to **[GitHub Releases](https://github.com/Wonvy/ShibaFiler/releases/latest)** under **Assets**. Choose a desktop installer, not the automatically generated source-code archives.
 
 | Platform | Desktop download | Updating |
 | --- | --- | --- |
-| Windows 10 / 11 · x64 | [Setup installer](https://github.com/Wonvy/Foldo/releases/download/v0.2.0/foldo-desktop-v0.2.0-windows-x64-setup.exe) | In-app download and install |
-| macOS · Apple Silicon | [DMG installer](https://github.com/Wonvy/Foldo/releases/download/v0.2.0/foldo-desktop-v0.2.0-macos-arm64.dmg) | In-app download and install |
-| Linux · x64 | [AppImage](https://github.com/Wonvy/Foldo/releases/download/v0.2.0/foldo-desktop-v0.2.0-linux-x64.AppImage) · [Debian package](https://github.com/Wonvy/Foldo/releases/download/v0.2.0/foldo-desktop-v0.2.0-linux-x64.deb) | AppImage: in-app; `.deb`: manually install the new package |
+| Windows 10 / 11 · x64 | [Setup installer](https://github.com/Wonvy/ShibaFiler/releases/download/v0.2.0/shibafiler-desktop-v0.2.0-windows-x64-setup.exe) | In-app download and install |
+| macOS · Apple Silicon | [DMG installer](https://github.com/Wonvy/ShibaFiler/releases/download/v0.2.0/shibafiler-desktop-v0.2.0-macos-arm64.dmg) | In-app download and install |
+| Linux · x64 | [AppImage](https://github.com/Wonvy/ShibaFiler/releases/download/v0.2.0/shibafiler-desktop-v0.2.0-linux-x64.AppImage) · [Debian package](https://github.com/Wonvy/ShibaFiler/releases/download/v0.2.0/shibafiler-desktop-v0.2.0-linux-x64.deb) | AppImage: in-app; `.deb`: manually install the new package |
 
-The table links to v0.2.0. For future versions, use **[Latest release](https://github.com/Wonvy/Foldo/releases/latest)**. CLI archives are also available for Windows x64, macOS ARM64 / x64 and Linux x64. Each release includes `SHA256SUMS.txt`.
+The table links to v0.2.0. For future versions, use **[Latest release](https://github.com/Wonvy/ShibaFiler/releases/latest)**. CLI archives are also available for Windows x64, macOS ARM64 / x64 and Linux x64. Each release includes `SHA256SUMS.txt`.
 
-Builds are not Windows Authenticode-signed or Apple-notarized, so your OS may display a security prompt. Update packages have a separate signature verified by Foldo. The app interface is currently Chinese; this README is available in English and Chinese.
+Builds are not Windows Authenticode-signed or Apple-notarized, so your OS may display a security prompt. Update packages have a separate signature verified by ShibaFiler. The app interface is currently Chinese; this README is available in English and Chinese.
 
-## Why Foldo?
+## Why ShibaFiler?
 
 | Feature | What it does |
 | --- | --- |
@@ -47,7 +47,7 @@ Builds are not Windows Authenticode-signed or Apple-notarized, so your OS may di
 
 ### Build and test a rule
 
-![Foldo rule editor in dark mode](docs/images/rule-editor.png)
+![ShibaFiler rule editor in dark mode](docs/images/rule-editor.png)
 
 Set **if / then** conditions, add exceptions, and drop in a file to test the rule. Errors are displayed explicitly instead of leaving an endless spinner. Unmatched files in the organization preview are grouped by extension and start collapsed.
 
@@ -61,38 +61,38 @@ In **Settings → File types and extensions** (`设置 → 文件类型与扩展
 
 ## Get started
 
-1. Install Foldo and select a folder. Start with a test folder containing a few sample files.
+1. Install ShibaFiler and select a folder. Start with a test folder containing a few sample files.
 2. Open **Rules** (`规则`) and create a rule, for example “type is Picture → move to Pictures”.
 3. In **Organize** (`整理`), attach the rule to a folder. Drag rule handles to change that folder's matching order.
 4. Scan, review the destinations, select files and organize. Use **History** (`历史`) to review or undo operations.
 
 Files with no matching rule stay where they are. Existing folders are kept intact unless you enable recursion. Protected files, system locations, incomplete downloads and files within the buffer period are excluded. Files sent to the recycle bin must be restored there manually; undo previews explain other limitations.
 
-Only one desktop instance runs at a time. Opening Foldo again restores the existing main window, including when it is minimized or hidden in the tray, without starting another background organizer. To fully quit, choose **Quit Foldo** from the tray menu.
+Only one desktop instance runs at a time. Opening ShibaFiler again restores the existing main window, including when it is minimized or hidden in the tray, without starting another background organizer. To fully quit, choose **Quit ShibaFiler** from the tray menu.
 
 The floating window remembers whether it is enabled and always on top, and restores those choices on startup. Use **Settings → General → Bring back floating window** to move it to the top-right of the primary screen. On Windows, it hides automatically while the foreground app is fullscreen on the same screen and returns afterward. Settings and the floating window's context menu also offer temporary unpinning or keeping the current behavior. A manually closed floating window stays closed after a restart.
 
 ## Updates
 
-Foldo checks the latest stable GitHub Release on startup. You can also open **Settings → Version and updates** (`设置 → 版本与更新`) and click **Check for updates**. **Download and restart** downloads the signed package, verifies it and installs it. Download progress is displayed; rules and history are retained. Checking does not automatically install an update.
+ShibaFiler checks the latest stable GitHub Release on startup. You can also open **Settings → Version and updates** (`设置 → 版本与更新`) and click **Check for updates**. **Download and restart** downloads the signed package, verifies it and installs it. Download progress is displayed; rules and history are retained. Checking does not automatically install an update.
 
 If GitHub is unavailable, retry later or use **GitHub Releases** to download an installer. Prereleases are excluded from the stable update feed. Debian-package users install a newer `.deb` manually.
 
 ## CLI and configuration
 
 ```sh
-foldo --rules rules.yaml check    # Validate the configuration
-foldo --rules rules.yaml plan     # Preview without changing files
-foldo --rules rules.yaml run      # Confirm and execute
-foldo history
-foldo undo                       # Undo the latest batch
-foldo inspect example.jpg        # Inspect file properties
+shibafiler --rules rules.yaml check    # Validate the configuration
+shibafiler --rules rules.yaml plan     # Preview without changing files
+shibafiler --rules rules.yaml run      # Confirm and execute
+shibafiler history
+shibafiler undo                       # Undo the latest batch
+shibafiler inspect example.jpg        # Inspect file properties
 ```
 
 ```yaml
 version: 2
 folders:
-  - path: ~/FoldoTest
+  - path: ~/ShibaFilerTest
     rules: [Pictures]
 rules:
   - name: Pictures
@@ -101,7 +101,7 @@ rules:
       - move: "Pictures/{modified:%Y}/"
 ```
 
-See the [example rules](examples/rules.yaml) and [configuration reference (Chinese)](docs/configuration.zh-CN.md). `FOLDO_RULES` overrides the rules path; `FOLDO_HOME` overrides the operation-data directory. Category names accept English aliases.
+See the [example rules](examples/rules.yaml) and [configuration reference (Chinese)](docs/configuration.zh-CN.md). `SHIBAFILER_RULES` overrides the rules path; `SHIBAFILER_HOME` overrides the operation-data directory. Category names accept English aliases.
 
 ## Development
 
@@ -117,9 +117,9 @@ npm run tauri dev
 
 | Directory | Purpose |
 | --- | --- |
-| `crates/foldo-core` | Rule engine, metadata, planning, execution and undo |
-| `crates/foldo-cli` | Command-line interface |
+| `crates/shibafiler-core` | Rule engine, metadata, planning, execution and undo |
+| `crates/shibafiler-cli` | Command-line interface |
 | `apps/desktop` | Tauri 2, React and TypeScript desktop app |
 | `.github/workflows/build.yml` | Cross-platform checks, packaging and publishing |
 
-**Automatic releases:** push a new synchronized application version to `main`, or push its matching `v*` tag. After checks and all packages succeed, installers, signed update packages and the update manifest are published to a Release. Existing versions are not overwritten. See [Releasing Foldo](docs/RELEASING.md).
+**Automatic releases:** push a new synchronized application version to `main`, or push its matching `v*` tag. After checks and all packages succeed, installers, signed update packages and the update manifest are published to a Release. Existing versions are not overwritten. See [Releasing ShibaFiler](docs/RELEASING.md).

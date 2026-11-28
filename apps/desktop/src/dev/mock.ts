@@ -182,8 +182,8 @@ let config: RuleFile | null =
 function view(): ConfigView {
   return {
     home: HOME,
-    path: `${HOME}/Library/Application Support/foldo/rules.yaml`,
-    display_path: "~/Library/Application Support/foldo/rules.yaml",
+    path: `${HOME}/Library/Application Support/shibafiler/rules.yaml`,
+    display_path: "~/Library/Application Support/shibafiler/rules.yaml",
     exists: config !== null,
     config,
     error: null,
@@ -345,7 +345,7 @@ async function handle(cmd: string, args: Record<string, unknown>): Promise<unkno
       config = { ...(config ?? { version: 1 }), protect: [...(config?.protect ?? []), args.entry as string] };
       return view();
     case "get_yaml":
-      return `# Foldo 配置文件（模拟数据）\nversion: 1\nfolders:\n  - path: ~/Downloads\n    categories: true\n`;
+      return `# ShibaFiler 配置文件（模拟数据）\nversion: 1\nfolders:\n  - path: ~/Downloads\n    categories: true\n`;
     case "save_yaml":
       return view();
     case "categories":
@@ -590,5 +590,5 @@ export function installMock() {
   (window as unknown as Record<string, unknown>).__TAURI_EVENT_PLUGIN_INTERNALS__ = {
     unregisterListener: () => {},
   };
-  console.info("[Foldo] 已启用模拟后端（仅开发预览）");
+  console.info("[ShibaFiler] 已启用模拟后端（仅开发预览）");
 }

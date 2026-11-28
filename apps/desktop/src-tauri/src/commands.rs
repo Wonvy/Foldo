@@ -2,19 +2,19 @@
 //! 返回给前端的路径同时带上 `*_display`（主目录缩写成 ~），方便直接展示。
 
 use chrono::Local;
-use foldo_core::categories::{CATEGORIES, Category};
-use foldo_core::condition::{Explain, MatchCtx, explain};
-use foldo_core::config::{RuleDef, RuleFile, SettingsDef};
-use foldo_core::journal::{BatchSummary, OpRecord};
-use foldo_core::meta::FileCtx;
-use foldo_core::paths::{default_data_dir, default_rules_path, display};
-use foldo_core::scan::classify_file;
-use foldo_core::units::Span;
-use foldo_core::{
+use serde::Serialize;
+use shibafiler_core::categories::{CATEGORIES, Category};
+use shibafiler_core::condition::{Explain, MatchCtx, explain};
+use shibafiler_core::config::{RuleDef, RuleFile, SettingsDef};
+use shibafiler_core::journal::{BatchSummary, OpRecord};
+use shibafiler_core::meta::FileCtx;
+use shibafiler_core::paths::{default_data_dir, default_rules_path, display};
+use shibafiler_core::scan::classify_file;
+use shibafiler_core::units::Span;
+use shibafiler_core::{
     Journal, OpKind, Plan, RuleSet, SkipKind, UndoOutcome, build_plan, build_plan_for_paths,
     execute, load_rule_file, preview_undo_with_depth, undo_batch_with_depth,
 };
-use serde::Serialize;
 use std::collections::{HashSet, VecDeque};
 
 /// 同时保留的预览数量。
@@ -36,9 +36,9 @@ pub async fn test_regex(
     pattern: String,
     samples: String,
     case_sensitive: bool,
-) -> CmdResult<Vec<foldo_core::regex_debug::RegexSample>> {
+) -> CmdResult<Vec<shibafiler_core::regex_debug::RegexSample>> {
     tauri::async_runtime::spawn_blocking(move || {
-        foldo_core::regex_debug::test(&pattern, &samples, case_sensitive)
+        shibafiler_core::regex_debug::test(&pattern, &samples, case_sensitive)
     })
     .await
     .map_err(err)?
@@ -52,13 +52,13 @@ pub struct AppState {
     plans: Mutex<VecDeque<(u64, Plan)>>,
     plan_seq: AtomicU64,
     /// 正在进行的扫描的进度（整理页显示，可以取消）
-    scan: std::sync::Arc<foldo_core::ScanControl>,
+    scan: std::sync::Arc<shibafiler_core::ScanControl>,
 }
 
 impl AppState {
     pub(crate) fn with_journal<T>(
         &self,
-        f: impl FnOnce(&Journal) -> foldo_core::Result<T>,
+        f: impl FnOnce(&Journal) -> shibafiler_core::Result<T>,
     ) -> CmdResult<T> {
         let mut guard = self.journal.lock().map_err(err)?;
         if guard.is_none() {
@@ -91,7 +91,7 @@ fn file_name(p: &Path) -> String {
 
 // ---------- 配置 ----------
 
-const HEADER: &str = "# Foldo 配置文件（由图形界面维护，也可以在“设置 → 高级”里直接编辑）\n\
+const HEADER: &str = "# ShibaFiler 配置文件（由图形界面维护，也可以在“设置 → 高级”里直接编辑）\n\
 # 判断顺序：固定保留与排除 → 文件夹使用的规则（按规则列表从上到下，第一条命中的生效）\n\n";
 
 #[derive(Serialize)]
@@ -146,12 +146,12 @@ pub(crate) fn current_config() -> CmdResult<RuleFile> {
     let view = read_config();
     match (view.config, view.error) {
         (Some(c), None) => Ok(c),
-        (_, Some(e)) => Err(foldo_core::t!(
+        (_, Some(e)) => Err(shibafiler_core::t!(
             "配置文件有错误，请先在“设置 → 高级”中修正：{e}",
             e = e
         )),
         (None, None) => Ok(RuleFile {
-            version: foldo_core::rule::SUPPORTED_VERSION,
+            version: shibafiler_core::rule::SUPPORTED_VERSION,
             folders: vec![],
             protect: vec![],
             settings: SettingsDef {
@@ -167,7 +167,7 @@ pub(crate) fn current_config() -> CmdResult<RuleFile> {
 
 /// 本月的整理统计（历史页顶部显示）。
 #[tauri::command]
-pub async fn stats(state: State<'_, AppState>) -> CmdResult<foldo_core::journal::Stats> {
+pub async fn stats(state: State<'_, AppState>) -> CmdResult<shibafiler_core::journal::Stats> {
     use chrono::Datelike;
     let now = Local::now();
     let since = format!("{:04}-{:02}-01 00:00:00", now.year(), now.month());
@@ -178,7 +178,7 @@ pub async fn stats(state: State<'_, AppState>) -> CmdResult<foldo_core::journal:
 pub(crate) fn prune_history(state: &AppState) {
     let days = current_config()
         .map(|c| c.settings.keep_history_days)
-        .unwrap_or(foldo_core::config::DEFAULT_HISTORY_DAYS);
+        .unwrap_or(shibafiler_core::config::DEFAULT_HISTORY_DAYS);
     let _ = state.with_journal(|j| j.prune(days));
 }
 
@@ -243,7 +243,7 @@ pub async fn get_yaml() -> CmdResult<String> {
 /// 高级模式：直接保存 YAML 源码（通过校验才写入）。
 #[tauri::command]
 pub async fn save_yaml(app: tauri::AppHandle, text: String) -> CmdResult<ConfigView> {
-    RuleSet::from_yaml(&text).map_err(|e| foldo_core::t!("有错误，未保存：{e}", e = e))?;
+    RuleSet::from_yaml(&text).map_err(|e| shibafiler_core::t!("有错误，未保存：{e}", e = e))?;
     let path = default_rules_path();
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).map_err(err)?;
@@ -302,9 +302,17 @@ pub struct FolderSuggestion {
 #[tauri::command]
 pub async fn suggested_folders() -> CmdResult<Vec<FolderSuggestion>> {
     let candidates = [
-        ("downloads", dirs::download_dir(), foldo_core::t!("下载")),
-        ("desktop", dirs::desktop_dir(), foldo_core::t!("桌面")),
-        ("documents", dirs::document_dir(), foldo_core::t!("文稿")),
+        (
+            "downloads",
+            dirs::download_dir(),
+            shibafiler_core::t!("下载"),
+        ),
+        ("desktop", dirs::desktop_dir(), shibafiler_core::t!("桌面")),
+        (
+            "documents",
+            dirs::document_dir(),
+            shibafiler_core::t!("文稿"),
+        ),
     ];
     Ok(candidates
         .into_iter()
@@ -401,7 +409,7 @@ fn plan_view(id: u64, plan: &Plan) -> PlanView {
                 name: file_name(&s.path),
                 display: display(&s.path),
                 kind: s.kind,
-                label: foldo_core::i18n::tr(s.kind.label()),
+                label: shibafiler_core::i18n::tr(s.kind.label()),
                 reason: s.reason.clone(),
                 rule: s.rule.clone(),
             })
@@ -422,10 +430,11 @@ fn load_set() -> CmdResult<RuleSet> {
 pub async fn scan(state: State<'_, AppState>) -> CmdResult<PlanView> {
     let set = load_set()?;
     if set.folders.is_empty() && set.rules.is_empty() {
-        return Err(foldo_core::t!("还没有选择要整理的文件夹"));
+        return Err(shibafiler_core::t!("还没有选择要整理的文件夹"));
     }
     state.scan.reset();
-    let plan = foldo_core::build_plan_with(&set, None, Local::now(), &state.scan).map_err(err)?;
+    let plan =
+        shibafiler_core::build_plan_with(&set, None, Local::now(), &state.scan).map_err(err)?;
     state.store_plan(plan)
 }
 
@@ -578,7 +587,7 @@ pub async fn retarget(
             plan.retarget_group(group, Path::new(&dir))?;
             Ok(plan_view(*id, plan))
         }
-        None => Err(foldo_core::t!("预览已过期，请重新扫描")),
+        None => Err(shibafiler_core::t!("预览已过期，请重新扫描")),
     }
 }
 
@@ -608,19 +617,19 @@ pub async fn execute_plan(
         let mut plans = state.plans.lock().map_err(err)?;
         match plans.iter().position(|(id, _)| *id == plan_id) {
             Some(i) => plans.remove(i).expect("位置有效").1,
-            None => return Err(foldo_core::t!("预览已过期，请重新扫描")),
+            None => return Err(shibafiler_core::t!("预览已过期，请重新扫描")),
         }
     };
     let selected: HashSet<usize> = groups.into_iter().collect();
     let subset = plan.select_groups(&selected);
     if subset.is_empty() {
-        return Err(foldo_core::t!("没有选中任何文件"));
+        return Err(shibafiler_core::t!("没有选中任何文件"));
     }
     let result = state.with_journal(|j| execute(&subset, j, "gui"));
     let _ = app.emit("history-changed", ());
     let report = result?;
     prune_history(&state);
-    let problems = |list: Vec<(foldo_core::Op, String)>| {
+    let problems = |list: Vec<(shibafiler_core::Op, String)>| {
         list.into_iter()
             .map(|(op, e)| Problem {
                 path: display(&op.origin),
@@ -751,16 +760,16 @@ pub async fn undo(
 
 #[derive(Serialize)]
 pub struct FieldsView {
-    fields: Vec<&'static foldo_core::fields::FieldDef>,
-    vars: &'static [foldo_core::template::VarDef],
+    fields: Vec<&'static shibafiler_core::fields::FieldDef>,
+    vars: &'static [shibafiler_core::template::VarDef],
 }
 
 /// 字段注册表与特殊变量（界面的字段选择器和“插入变量”菜单用）。
 #[tauri::command]
 pub async fn fields() -> CmdResult<FieldsView> {
     Ok(FieldsView {
-        fields: foldo_core::fields::FIELDS.iter().collect(),
-        vars: foldo_core::template::SPECIAL_VARS,
+        fields: shibafiler_core::fields::FIELDS.iter().collect(),
+        vars: shibafiler_core::template::SPECIAL_VARS,
     })
 }
 
@@ -773,10 +782,10 @@ pub struct AttrView {
     value: Option<String>,
 }
 
-fn attr_value(v: foldo_core::fields::Value) -> String {
-    use foldo_core::fields::Value;
+fn attr_value(v: shibafiler_core::fields::Value) -> String {
+    use shibafiler_core::fields::Value;
     match v {
-        Value::Size(b) => foldo_core::t!("{a0} 字节", a0 = b),
+        Value::Size(b) => shibafiler_core::t!("{a0} 字节", a0 = b),
         other => other.display(),
     }
 }
@@ -785,18 +794,18 @@ fn attr_value(v: foldo_core::fields::Value) -> String {
 #[tauri::command]
 pub async fn inspect(path: String) -> CmdResult<Vec<AttrView>> {
     let mut file = FileCtx::from_path(&path).map_err(err)?;
-    let categories = std::sync::Arc::new(foldo_core::categories::CategoryMap::compile(
+    let categories = std::sync::Arc::new(shibafiler_core::categories::CategoryMap::compile(
         &current_config()?.settings.category_extensions,
     )?);
     file.set_categories(&categories);
-    use foldo_core::fields::Applies;
+    use shibafiler_core::fields::Applies;
     // 文件只列文件的属性，文件夹只列文件夹的属性
     let wanted = if file.is_dir {
         Applies::Folder
     } else {
         Applies::File
     };
-    Ok(foldo_core::fields::inspect(&file)
+    Ok(shibafiler_core::fields::inspect(&file)
         .into_iter()
         .filter(|(d, _)| d.applies == wanted || d.applies == Applies::Both)
         .map(|(d, v)| AttrView {
@@ -829,7 +838,7 @@ pub struct TestView {
 #[tauri::command]
 pub async fn test_rule(rule: RuleDef, path: String) -> CmdResult<TestView> {
     let config = current_config()?;
-    let categories = std::sync::Arc::new(foldo_core::categories::CategoryMap::compile(
+    let categories = std::sync::Arc::new(shibafiler_core::categories::CategoryMap::compile(
         &config.settings.category_extensions,
     )?);
     let mut file = FileCtx::from_path(&path).map_err(err)?;
@@ -862,7 +871,7 @@ pub async fn test_rule(rule: RuleDef, path: String) -> CmdResult<TestView> {
     let set = RuleSet::from_file(config).map_err(err)?;
     let plan = build_plan_for_paths(&set, &[PathBuf::from(&path)], now);
     let destination = plan.ops.iter().rev().find_map(|o| match o.kind {
-        OpKind::Trash => Some(foldo_core::t!("系统回收站")),
+        OpKind::Trash => Some(shibafiler_core::t!("系统回收站")),
         _ => o.dst.as_deref().map(display),
     });
     let reason = if destination.is_some() {
@@ -949,9 +958,9 @@ pub async fn debug_file(path: String) -> CmdResult<DebugView> {
         file.category().map(|c| c.name.to_string())
     };
     let target = if file.is_dir {
-        foldo_core::config::Target::Folder
+        shibafiler_core::config::Target::Folder
     } else {
-        foldo_core::config::Target::File
+        shibafiler_core::config::Target::File
     };
     let now = Local::now();
     view.rules = set
@@ -999,8 +1008,8 @@ pub async fn debug_file(path: String) -> CmdResult<DebugView> {
         );
         view.destination = last.dst.as_deref().map(display);
     } else if let Some(s) = plan.skipped.first() {
-        if view.winner.is_some() && s.kind == foldo_core::SkipKind::Protected {
-            view.action = Some(foldo_core::t!("保持原位"));
+        if view.winner.is_some() && s.kind == shibafiler_core::SkipKind::Protected {
+            view.action = Some(shibafiler_core::t!("保持原位"));
         }
         view.reason = Some(s.reason.clone());
     }
@@ -1057,7 +1066,7 @@ pub async fn reveal(path: String) -> CmdResult<()> {
     while !p.exists() {
         match p.parent() {
             Some(parent) => p = parent.to_path_buf(),
-            None => return Err(foldo_core::t!("路径不存在")),
+            None => return Err(shibafiler_core::t!("路径不存在")),
         }
     }
     tauri_plugin_opener::reveal_item_in_dir(&p).map_err(err)
@@ -1116,7 +1125,7 @@ pub async fn open_releases(app: tauri::AppHandle) -> CmdResult<()> {
     use tauri_plugin_opener::OpenerExt;
     app.opener()
         .open_url(
-            "https://github.com/Wonvy/Foldo/releases/latest",
+            "https://github.com/Wonvy/ShibaFiler/releases/latest",
             None::<&str>,
         )
         .map_err(err)
@@ -1128,7 +1137,7 @@ pub async fn check_update(app: tauri::AppHandle) -> CmdResult<UpdateInfo> {
     let current = app.package_info().version.to_string();
     let update = crate::updates::check(&app, Duration::from_secs(120))
         .await
-        .map_err(|e| foldo_core::t!("暂时无法检查更新：{e}", e = e))?;
+        .map_err(|e| shibafiler_core::t!("暂时无法检查更新：{e}", e = e))?;
     let notes = match update.as_ref() {
         Some(u) => crate::updates::release_notes(&u.version, u.body.clone()).await,
         None => None,
@@ -1156,48 +1165,48 @@ struct UpdateProgress {
 pub async fn install_update(app: tauri::AppHandle) -> CmdResult<()> {
     use tauri::Emitter;
     if !can_install_update() {
-        return Err(foldo_core::t!(
+        return Err(shibafiler_core::t!(
             "此安装方式请前往 GitHub 下载新版安装包；AppImage 支持应用内更新"
         ));
     }
     let mut update = crate::updates::check(&app, Duration::from_secs(120))
         .await
         .map_err(err)?
-        .ok_or_else(|| foldo_core::t!("已经是最新版本"))?;
+        .ok_or_else(|| shibafiler_core::t!("已经是最新版本"))?;
     let progress = app.clone();
     let bytes = crate::updates::download(&mut update, move |downloaded, total| {
         let _ = progress.emit("update-progress", UpdateProgress { downloaded, total });
     })
     .await
-    .map_err(|e| foldo_core::t!("更新失败：{e}", e = e))?;
+    .map_err(|e| shibafiler_core::t!("更新失败：{e}", e = e))?;
     update
         .install(bytes)
-        .map_err(|e| foldo_core::t!("更新失败：{e}", e = e))?;
+        .map_err(|e| shibafiler_core::t!("更新失败：{e}", e = e))?;
     app.restart()
 }
 
 // ---------- 语言 ----------
 
 fn locale_file() -> PathBuf {
-    foldo_core::paths::default_data_dir().join("locale")
+    shibafiler_core::paths::default_data_dir().join("locale")
 }
 
 /// 启动时读取上次的界面语言（托盘和通知在窗口打开之前就要用）。
 pub(crate) fn load_locale() {
     if let Ok(code) = std::fs::read_to_string(locale_file()) {
-        foldo_core::i18n::set_locale(code.trim());
+        shibafiler_core::i18n::set_locale(code.trim());
     }
 }
 
 /// 界面语言变了：后台的提示、通知和托盘菜单也换成这种语言。
 #[tauri::command]
 pub async fn set_locale(app: tauri::AppHandle, lang: String) -> CmdResult<()> {
-    foldo_core::i18n::set_locale(&lang);
+    shibafiler_core::i18n::set_locale(&lang);
     let path = locale_file();
     if let Some(dir) = path.parent() {
         let _ = std::fs::create_dir_all(dir);
     }
-    let _ = std::fs::write(path, foldo_core::i18n::locale());
+    let _ = std::fs::write(path, shibafiler_core::i18n::locale());
     crate::tray::relabel(&app);
     Ok(())
 }
@@ -1215,7 +1224,7 @@ pub async fn export_rules(names: Vec<String>, path: String) -> CmdResult<usize> 
         .collect();
     let count = rules.len();
     let file = RuleFile {
-        version: foldo_core::rule::SUPPORTED_VERSION,
+        version: shibafiler_core::rule::SUPPORTED_VERSION,
         folders: vec![],
         protect: vec![],
         settings: SettingsDef::default(),
@@ -1226,7 +1235,7 @@ pub async fn export_rules(names: Vec<String>, path: String) -> CmdResult<usize> 
     let yaml = file.to_yaml().map_err(err)?;
     std::fs::write(
         &path,
-        foldo_core::t!("# Foldo 规则（{count} 条）\n# 导入：打开 Foldo → 规则 → 导入规则…，再在整理页把规则添加到文件夹\n\n{yaml}", count = count, yaml = yaml),
+        shibafiler_core::t!("# ShibaFiler 规则（{count} 条）\n# 导入：打开 ShibaFiler → 规则 → 导入规则…，再在整理页把规则添加到文件夹\n\n{yaml}", count = count, yaml = yaml),
     )
     .map_err(err)?;
     Ok(count)
@@ -1236,13 +1245,13 @@ pub async fn export_rules(names: Vec<String>, path: String) -> CmdResult<usize> 
 #[tauri::command]
 pub async fn read_rules_file(path: String) -> CmdResult<Vec<RuleDef>> {
     let text = std::fs::read_to_string(&path).map_err(err)?;
-    let file = foldo_core::parse_rule_file(&text)
-        .map_err(|e| foldo_core::t!("不是有效的规则文件：{e}", e = e))?;
+    let file = shibafiler_core::parse_rule_file(&text)
+        .map_err(|e| shibafiler_core::t!("不是有效的规则文件：{e}", e = e))?;
     if file.rules.is_empty() {
-        return Err(foldo_core::t!("这个文件里没有规则"));
+        return Err(shibafiler_core::t!("这个文件里没有规则"));
     }
     for r in &file.rules {
-        foldo_core::Rule::compile(r.clone()).map_err(err)?;
+        shibafiler_core::Rule::compile(r.clone()).map_err(err)?;
     }
     Ok(file.rules)
 }
@@ -1257,7 +1266,7 @@ mod tests {
         let tmp = tempfile::tempdir_in(std::env::current_dir().unwrap()).unwrap();
         let path = tmp.path().join("photo.jpg");
         std::fs::write(&path, b"test").unwrap();
-        let mut config = foldo_core::parse_rule_file(
+        let mut config = shibafiler_core::parse_rule_file(
             "version: 2\nfolders:\n  - path: inbox\n    rules: [old]\nrules:\n  - name: old\n    actions: [keep]\n",
         ).unwrap();
         config.folders[0].path = tmp.path().to_string_lossy().into_owned();
@@ -1293,7 +1302,7 @@ mod tests {
         )
         .unwrap();
         // 只有这一个测试会改这个环境变量
-        unsafe { std::env::set_var("FOLDO_RULES", &rules_path) };
+        unsafe { std::env::set_var("SHIBAFILER_RULES", &rules_path) };
 
         // 读取：自动迁移成 version 2，规则加入文件夹
         let view = block_on(get_config()).unwrap();

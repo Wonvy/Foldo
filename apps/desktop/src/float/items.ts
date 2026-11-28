@@ -66,7 +66,7 @@ export function groupItems(items: FloatItem[], view: View): FloatGroup[] {
 
 export function loadView(): View {
   try {
-    const view = localStorage.getItem("foldo.float.view") as View;
+    const view = localStorage.getItem("shibafiler.float.view") as View;
     if (VIEWS.includes(view)) return view;
   } catch {
     /* Storage is optional. */

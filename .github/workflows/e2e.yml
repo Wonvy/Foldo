@@ -1,4 +1,4 @@
-# 端到端测试：在 Windows 和 Linux 上启动真实的 Foldo 窗口，经由 WebDriver 跑一遍主流程。
+# 端到端测试：在 Windows 和 Linux 上启动真实的 ShibaFiler 窗口，经由 WebDriver 跑一遍主流程。
 # （macOS 的 WebView 没有 WebDriver，跑不了。）测试在临时目录的沙盒里进行。
 # 推到 e2e/ 开头的分支也会运行，方便单独调试。
 name: E2E
@@ -94,9 +94,9 @@ jobs:
           $key = "HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
           $wv = (Get-ItemProperty $key -ErrorAction SilentlyContinue).pv
           Write-Output "::warning title=WebView2 runtime::$wv"
-          $env:FOLDO_RULES = "$env:RUNNER_TEMP\diag-rules.yaml"
-          $env:FOLDO_HOME = "$env:RUNNER_TEMP\diag-data"
-          $p = Start-Process -FilePath "target\debug\foldo-desktop.exe" -PassThru -RedirectStandardError "$env:RUNNER_TEMP\err.txt" -RedirectStandardOutput "$env:RUNNER_TEMP\out.txt"
+          $env:SHIBAFILER_RULES = "$env:RUNNER_TEMP\diag-rules.yaml"
+          $env:SHIBAFILER_HOME = "$env:RUNNER_TEMP\diag-data"
+          $p = Start-Process -FilePath "target\debug\shibafiler-desktop.exe" -PassThru -RedirectStandardError "$env:RUNNER_TEMP\err.txt" -RedirectStandardOutput "$env:RUNNER_TEMP\out.txt"
           Start-Sleep -Seconds 10
           Write-Output "::warning title=app after 10s::running=$(-not $p.HasExited) exit=$($p.ExitCode)"
           Get-Content "$env:RUNNER_TEMP\err.txt" -Tail 15 -ErrorAction SilentlyContinue | ForEach-Object { Write-Output "::warning title=app stderr::$_" }

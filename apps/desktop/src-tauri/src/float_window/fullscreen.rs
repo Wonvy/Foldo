@@ -168,7 +168,7 @@ mod native {
                     CreateWindowExW(
                         WS_EX_TOOLWINDOW,
                         w!("STATIC"),
-                        w!("Foldo visibility test"),
+                        w!("ShibaFiler visibility test"),
                         WS_POPUP,
                         -32000,
                         -32000,

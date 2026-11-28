@@ -1,4 +1,4 @@
-use foldo_core::{RuleSet, build_plan, build_plan_for_paths, parse_rule_file};
+use shibafiler_core::{RuleSet, build_plan, build_plan_for_paths, parse_rule_file};
 
 #[test]
 fn folders_choose_their_own_first_matching_rule_and_persist_order() {
