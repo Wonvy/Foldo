@@ -11,6 +11,8 @@ struct Release {
     tag_name: String,
     draft: bool,
     prerelease: bool,
+    #[serde(default)]
+    body: Option<String>,
     assets: Vec<Asset>,
 }
 
@@ -62,6 +64,25 @@ async fn release(version: Option<&str>) -> Result<Release, String> {
         .json()
         .await
         .map_err(|e| e.to_string())
+}
+
+/// 当 `latest.json` 中仅包含链接或缺少更新说明时，尝试从 GitHub Release 正文补全更新说明。
+pub async fn release_notes(version: &str, existing: Option<String>) -> Option<String> {
+    let trimmed = existing.as_deref().map(str::trim).filter(|s| !s.is_empty());
+    let looks_like_link_only =
+        trimmed.is_some_and(|s| s.starts_with("Release notes: http") && !s.contains('\n'));
+    if trimmed.is_some() && !looks_like_link_only {
+        return existing;
+    }
+    if let Ok(rel) = release(Some(version)).await
+        && let Some(body) = rel
+            .body
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+    {
+        return Some(body);
+    }
+    existing
 }
 
 pub async fn check<R: tauri::Runtime>(

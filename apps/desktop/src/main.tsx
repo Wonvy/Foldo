@@ -25,7 +25,7 @@ void Promise.all([ready, loadLocale()]).then(async () => {
   // 主窗口切换语言或外观后，悬浮窗和正则实验室同步更新
   if (isFloat || isRegex) {
     window.addEventListener("storage", (e) => {
-      if (e.key === "foldo.lang") location.reload();
+      if (e.key === "foldo.lang" || e.key === "foldo.customLocales") location.reload();
       else syncAppearanceFromStorage(e);
     });
   }

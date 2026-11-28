@@ -44,4 +44,29 @@ describe("界面语言", () => {
     // 作为运算符时仍是原来的译法
     expect(t("是")).not.toBe("Yes");
   });
+
+  it("支持导出完整语言包与解析自定义语言 JSON", async () => {
+    const mod = await load("zh-CN");
+    const exported = await mod.buildExportLocalePack();
+    expect(exported.code).toBe("zh-CN");
+    expect(exported.name).toBe("简体中文");
+    expect(exported.strings["整理"]).toBe("整理");
+
+    const structured = mod.parseLocalePack(JSON.stringify({ code: "ko", name: "한국어", strings: { 整理: "정리", 设置: "설정" } }));
+    expect(structured).toEqual({
+      code: "ko",
+      name: "한국어",
+      strings: { 整理: "정리", 设置: "설정" },
+    });
+
+    const flat = mod.parseLocalePack(JSON.stringify({ 整理: "Trier", 设置: "Paramètres" }), "foldo-lang-fr.json");
+    expect(flat).toEqual({
+      code: "fr",
+      name: "fr",
+      strings: { 整理: "Trier", 设置: "Paramètres" },
+    });
+
+    expect(mod.parseLocalePack("not json")).toBeNull();
+    expect(mod.parseLocalePack("[]")).toBeNull();
+  });
 });

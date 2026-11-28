@@ -1129,11 +1129,15 @@ pub async fn check_update(app: tauri::AppHandle) -> CmdResult<UpdateInfo> {
     let update = crate::updates::check(&app, Duration::from_secs(120))
         .await
         .map_err(|e| foldo_core::t!("暂时无法检查更新：{e}", e = e))?;
+    let notes = match update.as_ref() {
+        Some(u) => crate::updates::release_notes(&u.version, u.body.clone()).await,
+        None => None,
+    };
     Ok(UpdateInfo {
         current,
         can_install: can_install_update(),
         version: update.as_ref().map(|u| u.version.clone()),
-        notes: update.as_ref().and_then(|u| u.body.clone()),
+        notes,
         date: update
             .as_ref()
             .and_then(|u| u.date)

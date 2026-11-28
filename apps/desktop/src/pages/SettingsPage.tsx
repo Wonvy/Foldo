@@ -1,4 +1,15 @@
-import { LANGS, loadLangPref, setLangPref, systemLang, type LangPref } from "../i18n";
+import {
+  LANGS,
+  exportCurrentLocale,
+  importLocaleFile,
+  loadCustomLocales,
+  loadLangPref,
+  removeCustomLocale,
+  setLangPref,
+  systemLang,
+  type CustomLocalePack,
+  type LangPref,
+} from "../i18n";
 import {
   BookOpen,
   Check,
@@ -12,14 +23,15 @@ import {
   RefreshCw,
   RotateCcw,
   Sun,
+  Trash2,
   TriangleAlert,
   SlidersHorizontal,
   FolderTree,
   Tags,
+  Upload,
 } from "lucide-react";
-import { listen } from "@tauri-apps/api/event";
 import { version } from "../../package.json";
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
 import { api, errorText, type UpdateInfo } from "../api";
 import TidyOptions from "../components/TidyOptions";
 import CategorySettings from "../components/CategorySettings";
@@ -59,6 +71,7 @@ function accentPresetLabel(id: string): string {
 export default function SettingsPage({
   update,
   onUpdate,
+  onOpenUpdateDialog,
   theme,
   onTheme,
   accentColor,
@@ -71,6 +84,7 @@ export default function SettingsPage({
 }: {
   update: UpdateInfo | null;
   onUpdate: (u: UpdateInfo) => void;
+  onOpenUpdateDialog: () => void;
   theme: ThemePref;
   onTheme: (t: ThemePref) => void;
   accentColor: string;
@@ -287,27 +301,7 @@ export default function SettingsPage({
           <div className="card-head">
             <h2>{t("通用")}</h2>
           </div>
-          <div className="card-body row">
-            <span className="text-2" style={{ flex: 1 }}>
-              <Languages size={14} style={{ verticalAlign: -2, marginRight: 6 }} />
-              {t("语言")}
-            </span>
-            <select
-              className="input"
-              style={{ width: "auto" }}
-              value={loadLangPref()}
-              onChange={(e) => setLangPref(e.target.value as LangPref)}
-            >
-              <option value="system">
-                {t("跟随系统")}（{LANGS.find((l) => l.value === systemLang())?.label}）
-              </option>
-              {LANGS.map((l) => (
-                <option key={l.value} value={l.value}>
-                  {l.label}
-                </option>
-              ))}
-            </select>
-          </div>
+          <LanguageSection />
           <AutostartRow />
           <FloatSettings />
           <div className="card-body row" style={{ borderTop: "1px solid var(--border)", flexWrap: "wrap" }}>
@@ -331,7 +325,7 @@ export default function SettingsPage({
             {iconSize.error && <div className="banner error">{iconSize.error}</div>}
           </div>
         </div>
-        <UpdateCard update={update} onUpdate={onUpdate} />
+        <UpdateCard update={update} onUpdate={onUpdate} onOpenUpdateDialog={onOpenUpdateDialog} />
       </section>
       <section
         className="settings-panel"
@@ -383,50 +377,135 @@ export default function SettingsPage({
   );
 }
 
-function UpdateCard({ update, onUpdate }: { update: UpdateInfo | null; onUpdate: (u: UpdateInfo) => void }) {
-  const [busy, setBusy] = useState<null | "check" | "install">(null);
-  const [checked, setChecked] = useState(false);
-  const [progress, setProgress] = useState<number | null>(null);
-  const [error, setError] = useState<string | null>(null);
+function LanguageSection() {
+  const [customLocales, setCustomLocales] = useState<CustomLocalePack[]>(loadCustomLocales);
+  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const currentPref = loadLangPref();
 
-  useEffect(() => {
-    let un: (() => void) | undefined;
-    let disposed = false;
-    listen<{ downloaded: number; total: number | null }>("update-progress", (e) => {
-      const { downloaded, total } = e.payload;
-      setProgress(total ? Math.min(100, Math.round((downloaded / total) * 100)) : null);
-    })
-      .then((u) => (disposed ? u() : (un = u)))
-      .catch(() => {});
-    return () => {
-      disposed = true;
-      un?.();
-    };
-  }, []);
+  const handleExport = async () => {
+    try {
+      const filename = await exportCurrentLocale();
+      setNotice({ ok: true, text: t("已导出语言文件：{0}", [filename]) });
+    } catch (e) {
+      setNotice({ ok: false, text: errorText(e) });
+    }
+  };
+
+  const handleImport = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    const res = await importLocaleFile(file);
+    if (!res.ok || !res.pack) {
+      setNotice({ ok: false, text: t("语言文件格式无效，请检查 JSON 结构") });
+      return;
+    }
+    setCustomLocales(loadCustomLocales());
+    setNotice({ ok: true, text: t("已导入语言包「{0}」，正在切换…", [res.pack.name]) });
+    setTimeout(() => location.reload(), 250);
+  };
+
+  const handleRemove = (code: string) => {
+    const reloaded = removeCustomLocale(code);
+    if (!reloaded) setCustomLocales(loadCustomLocales());
+  };
+
+  return (
+    <div className="card-body lang-section">
+      <div className="row">
+        <div style={{ flex: 1 }}>
+          <div className="text-2">
+            <Languages size={14} style={{ verticalAlign: -2, marginRight: 6 }} />
+            {t("语言")}
+          </div>
+          <div className="muted" style={{ fontSize: 12.5 }}>
+            {t("导出 JSON 翻译后重新导入，即可添加任意自定义语言")}
+          </div>
+        </div>
+        <select className="input" style={{ width: "auto" }} value={currentPref} onChange={(e) => setLangPref(e.target.value as LangPref)}>
+          <option value="system">
+            {t("跟随系统")}（{LANGS.find((l) => l.value === systemLang())?.label}）
+          </option>
+          {LANGS.map((l) => (
+            <option key={l.value} value={l.value}>
+              {l.label}
+            </option>
+          ))}
+          {customLocales
+            .filter((c) => !LANGS.some((l) => l.value === c.code))
+            .map((c) => (
+              <option key={c.code} value={c.code}>
+                {c.name} ({c.code})
+              </option>
+            ))}
+        </select>
+      </div>
+
+      <div className="row lang-actions">
+        <button type="button" className="btn sm" onClick={handleExport}>
+          <Download size={13} />
+          {t("导出语言文件")}
+        </button>
+        <button type="button" className="btn sm" onClick={() => fileRef.current?.click()}>
+          <Upload size={13} />
+          {t("导入语言文件")}
+        </button>
+        <input ref={fileRef} type="file" accept=".json,application/json" style={{ display: "none" }} onChange={handleImport} />
+      </div>
+
+      {customLocales.length > 0 && (
+        <div className="lang-custom-list">
+          {customLocales.map((pack) => (
+            <span key={pack.code} className={`lang-custom-chip ${currentPref === pack.code ? "active" : ""}`}>
+              <button type="button" className="lang-custom-select" onClick={() => setLangPref(pack.code)}>
+                {pack.name}
+                <span className="muted"> ({pack.code})</span>
+              </button>
+              <button
+                type="button"
+                className="icon-btn lang-custom-del"
+                title={t("删除自定义语言")}
+                aria-label={t("删除自定义语言")}
+                onClick={() => handleRemove(pack.code)}
+              >
+                <Trash2 size={12} />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+
+      {notice && <div className={`banner ${notice.ok ? "info" : "error"}`}>{notice.text}</div>}
+    </div>
+  );
+}
+
+function UpdateCard({
+  update,
+  onUpdate,
+  onOpenUpdateDialog,
+}: {
+  update: UpdateInfo | null;
+  onUpdate: (u: UpdateInfo) => void;
+  onOpenUpdateDialog: () => void;
+}) {
+  const [busy, setBusy] = useState<null | "check">(null);
+  const [checked, setChecked] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const check = async () => {
     setBusy("check");
     setError(null);
     try {
-      onUpdate(await api.checkUpdate());
+      const next = await api.checkUpdate();
+      onUpdate(next);
       setChecked(true);
+      if (next.version) onOpenUpdateDialog();
     } catch (e) {
       setError(errorText(e));
     } finally {
       setBusy(null);
-    }
-  };
-
-  const install = async () => {
-    setBusy("install");
-    setError(null);
-    setProgress(0);
-    try {
-      await api.installUpdate(); // 成功后应用会重启
-    } catch (e) {
-      setError(errorText(e));
-      setBusy(null);
-      setProgress(null);
     }
   };
 
@@ -447,19 +526,9 @@ function UpdateCard({ update, onUpdate }: { update: UpdateInfo | null; onUpdate:
                 {t("新版本")} <b>{update.version}</b>
                 {update.date && <span className="muted"> · {update.date}</span>}
               </span>
-              <button
-                className="btn sm primary"
-                disabled={!!busy}
-                onClick={update.can_install ? install : () => api.openReleases().catch((e) => setError(errorText(e)))}
-              >
-                {busy === "install" ? <Spinner size={14} /> : <Download size={14} />}
-                {busy === "install"
-                  ? progress !== null && progress < 100
-                    ? t("下载中 {0}%", [progress])
-                    : t("正在安装…")
-                  : update.can_install
-                    ? t("下载并重启")
-                    : t("下载安装包")}
+              <button className="btn sm primary" disabled={!!busy} onClick={onOpenUpdateDialog}>
+                <Download size={14} />
+                {t("查看更新说明并更新")}
               </button>
             </div>
             {update.notes && <div className="update-notes selectable">{update.notes}</div>}
@@ -480,7 +549,7 @@ function UpdateCard({ update, onUpdate }: { update: UpdateInfo | null; onUpdate:
           <span className="muted" style={{ flex: 1, fontSize: 12.5 }}>
             {update?.can_install === false
               ? t("当前安装方式需手动安装新版；Linux AppImage 支持应用内更新。")
-              : t("只检查正式发布版本，不自动下载或安装。")}
+              : t("启动时自动检查正式发布版本，弹出更新说明并经你确认后再下载安装。")}
           </span>
           {update?.version && (
             <button className="btn sm" disabled={!!busy} onClick={check}>

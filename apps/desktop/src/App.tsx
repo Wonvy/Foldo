@@ -1,4 +1,4 @@
-import { Clock, FolderTree, PictureInPicture2, Settings, Sparkles, Upload, WandSparkles } from "lucide-react";
+import { ArrowDownToLine, Clock, FolderTree, PictureInPicture2, Settings, Sparkles, Upload, WandSparkles } from "lucide-react";
 import { listen } from "@tauri-apps/api/event";
 import { version } from "../package.json";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -12,6 +12,7 @@ import { applyAccentColor, applyPaperGrain, applyTheme, loadAccentColor, loadPap
 import { t } from "./i18n";
 import { createCategoryDropRouter } from "./categoryDrop";
 import StatusBar from "./components/StatusBar";
+import UpdateDialog, { loadSkippedUpdateVersion } from "./components/UpdateDialog";
 import { withSaveStatus } from "./saveStatus";
 
 type Page = "tidy" | "rules" | "history" | "settings";
@@ -71,6 +72,8 @@ function Shell() {
   const [scanRequest, setScanRequest] = useState(0);
   const [watch, setWatch] = useState<WatchStatus | null>(null);
   const [update, setUpdate] = useState<UpdateInfo | null>(null);
+  const [updateDialogOpen, setUpdateDialogOpen] = useState(false);
+  const promptedVersionRef = useRef<string | null>(null);
   const watchRef = useRef<WatchStatus | null>(null);
   watchRef.current = watch;
 
@@ -90,12 +93,23 @@ function Shell() {
     return () => clearInterval(timer);
   }, []);
 
-  // 启动时悄悄检查一次更新；没联网或还没有发布版本时不提示
+  // 启动时及定期（每 6 小时）自动检查更新；发现新版本且未被忽略时弹出更新说明窗口，经用户确认后再自动更新
   useEffect(() => {
-    api
-      .checkUpdate()
-      .then(setUpdate)
-      .catch(() => {});
+    const check = () => {
+      api
+        .checkUpdate()
+        .then((info) => {
+          setUpdate(info);
+          if (info.version && loadSkippedUpdateVersion() !== info.version && promptedVersionRef.current !== info.version) {
+            promptedVersionRef.current = info.version;
+            setUpdateDialogOpen(true);
+          }
+        })
+        .catch(() => {});
+    };
+    check();
+    const timer = setInterval(check, 6 * 60 * 60 * 1000);
+    return () => clearInterval(timer);
   }, []);
 
   // 后台自动整理的状态，以及托盘发来的事件
@@ -247,9 +261,21 @@ function Shell() {
           >
             <PictureInPicture2 size={16} />
           </button>
-          <span className="muted label" style={{ fontSize: 12 }}>
-            v{version}
-          </span>
+          {update?.version ? (
+            <button
+              type="button"
+              className="sidebar-update-btn label"
+              title={t("发现新版本 v{0}", [update.version])}
+              onClick={() => setUpdateDialogOpen(true)}
+            >
+              <ArrowDownToLine size={12} />
+              <span>v{update.version}</span>
+            </button>
+          ) : (
+            <span className="muted label" style={{ fontSize: 12 }}>
+              v{version}
+            </span>
+          )}
         </div>
       </nav>
       <div
@@ -303,6 +329,7 @@ function Shell() {
             <SettingsPage
               update={update}
               onUpdate={setUpdate}
+              onOpenUpdateDialog={() => setUpdateDialogOpen(true)}
               theme={theme}
               onTheme={(next) => {
                 setTheme(next);
@@ -332,6 +359,8 @@ function Shell() {
         </main>
         <StatusBar />
       </div>
+
+      {updateDialogOpen && update?.version && <UpdateDialog update={update} onClose={() => setUpdateDialogOpen(false)} />}
 
       {dragging && (
         <div className="drop-overlay">
