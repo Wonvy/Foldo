@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="apps/desktop/app-icon.svg" width="76" alt="ShibaFiler 图标" />
+  <img src="apps/desktop/src-tauri/icons/icon.png" width="76" alt="ShibaFiler 图标" />
   <h1>ShibaFiler</h1>
   <p><strong>你的文件，你的规则，整齐的文件夹。</strong></p>
   <p>适用于 Windows、macOS 和 Linux 的本地文件整理工具。<br />先预览，再整理，需要时可以撤销。</p>

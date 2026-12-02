@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="apps/desktop/app-icon.svg" width="76" alt="ShibaFiler icon" />
+  <img src="apps/desktop/src-tauri/icons/icon.png" width="76" alt="ShibaFiler icon" />
   <h1>ShibaFiler</h1>
   <p><strong>Your files. Your rules. A tidier folder.</strong></p>
   <p>A local-first folder organizer for Windows, macOS and Linux.<br />Preview every change, organize with rules, and undo when you need to.</p>

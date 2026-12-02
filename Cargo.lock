@@ -4180,7 +4180,7 @@ dependencies = [
 
 [[package]]
 name = "shibafiler-cli"
-version = "0.2.14"
+version = "0.2.15"
 dependencies = [
  "anyhow",
  "clap",
@@ -4191,7 +4191,7 @@ dependencies = [
 
 [[package]]
 name = "shibafiler-core"
-version = "0.2.14"
+version = "0.2.15"
 dependencies = [
  "chrono",
  "dirs 7.0.0",
@@ -4224,7 +4224,7 @@ dependencies = [
 
 [[package]]
 name = "shibafiler-desktop"
-version = "0.2.14"
+version = "0.2.15"
 dependencies = [
  "chrono",
  "dirs 7.0.0",
